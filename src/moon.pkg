@@ -1,0 +1,11 @@
+import {
+  "moonbitstack/moongl/data",
+  "moonbitstack/moongl/mp",
+  "moonbitstack/moongl/nn",
+  "moonbitstack/moongl/sample",
+  "moonbitstack/moonjax/spec" @jax_spec,
+}
+
+import {
+  "moonbitstack/moonjax",
+} for "test"

@@ -1,0 +1,4 @@
+import {
+  "moonbitstack/moongl/data",
+  "moonbitstack/moonjax/spec" @jax_spec,
+}

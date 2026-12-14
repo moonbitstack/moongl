@@ -1,0 +1,44 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moongl"
+
+import {
+  "moonbitstack/moongl/data",
+  "moonbitstack/moongl/mp",
+  "moonbitstack/moongl/nn",
+  "moonbitstack/moongl/sample",
+  "moonbitstack/moonjax/spec",
+}
+
+// Values
+pub fn cluster_gcn_partition(@data.GraphData, Int32) -> Array[Array[Int32]]
+
+pub fn scatter_add(@spec.Tensor, Array[Int32], Int32) -> @spec.Tensor raise @spec.Refused
+
+pub fn scatter_max(@spec.Tensor, Array[Int32], Int32) -> @spec.Tensor raise @spec.Refused
+
+pub fn scatter_mean(@spec.Tensor, Array[Int32], Int32) -> @spec.Tensor raise @spec.Refused
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+pub using @nn {type GatConv}
+
+pub using @nn {type GcnConv}
+
+pub using @nn {type GinConv}
+
+pub using @data {type GraphData}
+
+pub using @data {type HeteroGraphData}
+
+pub using @sample {type NeighborSampler}
+
+pub using @nn {type SageConv}
+
+pub using @spec {type Tensor}
+
+pub using @mp {trait MessagePassing}
+
+// Traits

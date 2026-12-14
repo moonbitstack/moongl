@@ -1,0 +1,32 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moongl/data"
+
+import {
+  "moonbitstack/moonjax/spec",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct GraphData {
+  num_nodes : Int32
+  edge_src : Array[Int32]
+  edge_dst : Array[Int32]
+  x : @spec.Tensor
+}
+pub fn GraphData::new(Int32, Array[Int32], Array[Int32], @spec.Tensor) -> Self raise @spec.Refused
+pub fn GraphData::symmetric_norm_adj(Self) -> @spec.Tensor raise @spec.Refused
+pub fn GraphData::to_csr(Self) -> (Array[Int32], Array[Int32])
+pub fn GraphData::with_self_loops(Self) -> Self
+
+pub struct HeteroGraphData {
+  node_feats : Map[String, @spec.Tensor]
+  edge_types : Map[String, (Array[Int32], Array[Int32])]
+}
+pub fn HeteroGraphData::new() -> Self
+
+// Type aliases
+
+// Traits

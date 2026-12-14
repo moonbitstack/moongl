@@ -1,0 +1,45 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moongl/nn"
+
+import {
+  "moonbitstack/moongl/data",
+  "moonbitstack/moongl/mp",
+  "moonbitstack/moonjax/spec",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct GatConv {
+  lin : @moonbitstack/moondl/nn.Linear
+}
+pub fn GatConv::new(Int32, Int32, seed? : UInt64) -> Self raise @spec.Refused
+pub impl @mp.MessagePassing for GatConv
+
+pub struct GcnConv {
+  lin : @moonbitstack/moondl/nn.Linear
+  add_self_loops : Bool
+}
+pub fn GcnConv::from_weight(@spec.Tensor, add_self_loops? : Bool) -> Self
+pub fn GcnConv::new(Int32, Int32, bias? : Bool, add_self_loops? : Bool, seed? : UInt64) -> Self raise @spec.Refused
+pub impl @mp.MessagePassing for GcnConv
+
+pub struct GinConv {
+  eps : Double
+  lin : @moonbitstack/moondl/nn.Linear
+}
+pub fn GinConv::from_weight(@spec.Tensor, eps? : Double) -> Self
+pub impl @mp.MessagePassing for GinConv
+
+pub struct SageConv {
+  lin_self : @moonbitstack/moondl/nn.Linear
+  lin_nbr : @moonbitstack/moondl/nn.Linear
+}
+pub fn SageConv::from_weights(@spec.Tensor, @spec.Tensor) -> Self
+pub impl @mp.MessagePassing for SageConv
+
+// Type aliases
+
+// Traits

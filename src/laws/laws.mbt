@@ -1,0 +1,65 @@
+///|
+/// Formally proved CSR/COO graph bounds, degree and sampler invariants.
+pub fn csr_row_len(
+  indptr_start : Int32,
+  indptr_end : Int32,
+) -> Int32 where {
+  proof_require: 0 <= indptr_start && indptr_start <= indptr_end,
+  proof_ensure: r => r >= 0,
+} {
+  indptr_end - indptr_start
+}
+
+///|
+pub fn edge_count_with_self_loops(
+  num_edges : Int32,
+  num_nodes : Int32,
+) -> Int32 where {
+  proof_require: num_edges >= 0 && num_nodes >= 0,
+  proof_ensure: r => r >= num_edges && r >= num_nodes,
+} {
+  num_edges + num_nodes
+}
+
+///|
+pub fn fanout_bounded(
+  deg : Int32,
+  fanout : Int32,
+) -> Int32 where {
+  proof_require: deg >= 0 && fanout > 0,
+  proof_ensure: r => 0 <= r && r <= fanout && r <= deg,
+} {
+  if deg < fanout {
+    deg
+  } else {
+    fanout
+  }
+}
+
+///|
+pub fn cluster_id_valid(
+  node_idx : Int32,
+  num_clusters : Int32,
+) -> Int32 where {
+  proof_require: node_idx >= 0 && num_clusters > 0,
+  proof_ensure: r => 0 <= r && r < num_clusters,
+} {
+  node_idx % num_clusters
+}
+
+///|
+pub fn valid_edge_endpoint(
+  node : Int32,
+  num_nodes : Int32,
+) -> Int32 where {
+  proof_require: num_nodes > 0,
+  proof_ensure: r => 0 <= r && r < num_nodes,
+} {
+  if node < 0 {
+    0
+  } else if node >= num_nodes {
+    num_nodes - 1
+  } else {
+    node
+  }
+}

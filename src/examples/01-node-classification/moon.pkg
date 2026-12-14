@@ -1,0 +1,6 @@
+pkgtype(kind: "executable")
+
+import {
+  "moonbitstack/moongl",
+  "moonbitstack/moonjax/spec" @jax_spec,
+}

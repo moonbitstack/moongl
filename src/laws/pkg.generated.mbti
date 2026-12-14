@@ -1,0 +1,21 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moongl/laws"
+
+// Values
+pub fn cluster_id_valid(Int32, Int32) -> Int32
+
+pub fn csr_row_len(Int32, Int32) -> Int32
+
+pub fn edge_count_with_self_loops(Int32, Int32) -> Int32
+
+pub fn fanout_bounded(Int32, Int32) -> Int32
+
+pub fn valid_edge_endpoint(Int32, Int32) -> Int32
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits
