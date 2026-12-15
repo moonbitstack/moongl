@@ -8,10 +8,16 @@ import {
 }
 
 // Values
+pub fn tune_gin_eps_pso(@data.GraphData, @spec.Tensor, @spec.Tensor, eps_min? : Double, eps_max? : Double, n_particles? : Int32, max_iter? : Int32, seed? : UInt64) -> AutoGlResult raise @spec.Refused
 
 // Errors
 
 // Types and methods
+pub(all) struct AutoGlResult {
+  best_eps : Double
+  best_loss : Double
+}
+
 pub struct GatConv {
   lin : @moonbitstack/moondl/nn.Linear
 }

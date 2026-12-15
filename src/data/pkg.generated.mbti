@@ -3,9 +3,11 @@ package "moonbitstack/moongl/data"
 
 import {
   "moonbitstack/moonjax/spec",
+  "moonbitstack/moonpgq",
 }
 
 // Values
+pub fn from_pgq(&@moonpgq.Graph, Array[String], label? : String?, edge_labels? : Array[String]) -> (GraphData, Array[@moonpgq.Value]) raise @spec.Refused
 
 // Errors
 

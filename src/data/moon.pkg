@@ -1,3 +1,8 @@
 import {
   "moonbitstack/moonjax/spec" @jax_spec,
+  "moonbitstack/moonpgq",
 }
+
+import {
+  "moonbitstack/moonpgq/memory" @pgqmem,
+} for "test"
