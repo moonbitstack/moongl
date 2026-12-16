@@ -35,6 +35,10 @@ test "readme quick start" {
 | `GcnConv` forward & `grad` | `PyTorch 2.11.0` | `< 1e-9` |
 | `SageConv` & `GinConv` | `PyTorch 2.11.0` | `< 1e-9` |
 
+## Conformance
+
+- GCN/GAT/GraphSAGE message passing, CSR adjacency, and `moonpgq` bridge laws proved in `src/laws` (`moon prove src/laws`) and cross-checked against PyTorch (`scripts/verify_gl_ref.py`).
+
 ## Licence
 
 Apache-2.0. See [LICENSE](LICENSE).

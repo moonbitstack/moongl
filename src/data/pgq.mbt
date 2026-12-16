@@ -4,7 +4,7 @@
 pub fn from_pgq(
   graph : &@moonpgq.Graph,
   feature_keys : Array[String],
-  label~ : String? = None,
+  label? : String,
   edge_labels~ : Array[String] = [],
 ) -> (GraphData, Array[@moonpgq.Value]) raise @jax_spec.Refused {
   let verts : Array[@moonpgq.Vertex] = []

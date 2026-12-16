@@ -7,7 +7,7 @@ import {
 }
 
 // Values
-pub fn from_pgq(&@moonpgq.Graph, Array[String], label? : String?, edge_labels? : Array[String]) -> (GraphData, Array[@moonpgq.Value]) raise @spec.Refused
+pub fn from_pgq(&@moonpgq.Graph, Array[String], label? : String, edge_labels? : Array[String]) -> (GraphData, Array[@moonpgq.Value]) raise @spec.Refused
 
 // Errors
 

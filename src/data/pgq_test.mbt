@@ -24,7 +24,7 @@ test "from_pgq extracts GraphData features and edges from moonpgq Store" {
   )
   ignore(g.connect(@moonpgq.Value::of_text("e0"), "LINK", v0, v1, []))
   ignore(g.connect(@moonpgq.Value::of_text("e1"), "LINK", v1, v2, []))
-  let (gd, ids) = @data.from_pgq(g, ["f0", "f1"], label=Some("Node"))
+  let (gd, ids) = @data.from_pgq(g, ["f0", "f1"], label="Node")
   assert_eq(gd.num_nodes, 3)
   assert_eq(ids.length(), 3)
   assert_eq(gd.edge_src.length(), 2)
