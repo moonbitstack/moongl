@@ -8,7 +8,7 @@ test "tune_gin_eps_pso recovers GIN eps via moonopt/bo" {
     g,
     x,
   )
-  let res = @nn.tune_gin_eps_pso(g, w, target, n_particles=10, max_iter=15)
+  let res = @auto.tune_gin_eps_pso(g, w, target, n_particles=10, max_iter=15)
   assert_true((res.best_eps - 0.75).abs() < 0.1)
   assert_true(res.best_loss < 0.05)
 }

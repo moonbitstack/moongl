@@ -3,6 +3,7 @@ package "moonbitstack/moongl/sample"
 
 import {
   "moonbitstack/moongl/data",
+  "moonbitstack/moonjax/spec",
 }
 
 // Values
@@ -11,12 +12,55 @@ pub fn cluster_gcn_partition(@data.GraphData, Int32) -> Array[Array[Int32]]
 // Errors
 
 // Types and methods
+pub struct ClusterGcnSampler {
+  num_clusters : Int32
+}
+pub fn ClusterGcnSampler::new(num_clusters? : Int32) -> Self
+pub fn ClusterGcnSampler::partition_subgraphs(Self, @data.GraphData) -> Array[@data.GraphData] raise @spec.Refused
+
+pub struct GraphEpisode {
+  support_nodes : Array[Int32]
+  support_labels : Array[Int32]
+  query_nodes : Array[Int32]
+  query_labels : Array[Int32]
+}
+
+pub struct GraphEpisodicSampler {
+  n_way : Int32
+  k_shot : Int32
+  q_query : Int32
+  seed : UInt64
+}
+pub fn GraphEpisodicSampler::new(n_way? : Int32, k_shot? : Int32, q_query? : Int32, seed? : UInt64) -> Self
+pub fn GraphEpisodicSampler::sample(Self, Array[Int32]) -> GraphEpisode
+
+pub struct GraphSaintSampler {
+  node_budget : Int32
+  walk_length : Int32
+  seed : UInt64
+}
+pub fn GraphSaintSampler::new(node_budget? : Int32, walk_length? : Int32, seed? : UInt64) -> Self
+pub fn GraphSaintSampler::sample(Self, @data.GraphData) -> SaintSubgraph raise @spec.Refused
+
+pub struct NegativeEdgeSampler {
+  seed : UInt64
+}
+pub fn NegativeEdgeSampler::new(seed? : UInt64) -> Self
+pub fn NegativeEdgeSampler::sample(Self, @data.GraphData, Int32) -> (Array[Int32], Array[Int32])
+
 pub struct NeighborSampler {
   fanout : Int32
   seed : UInt64
 }
 pub fn NeighborSampler::new(fanout? : Int32, seed? : UInt64) -> Self
 pub fn NeighborSampler::sample(Self, @data.GraphData, Array[Int32]) -> (Array[Int32], Array[Int32])
+
+pub struct SaintSubgraph {
+  graph : @data.GraphData
+  node_ids : Array[Int32]
+  node_norm : Array[Double]
+  edge_norm : Array[Double]
+}
 
 // Type aliases
 

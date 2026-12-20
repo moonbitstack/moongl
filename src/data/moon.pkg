@@ -1,6 +1,10 @@
 import {
+  "moonbitstack/moondata/col",
+  "moonbitstack/moondata/dataset",
+  "moonbitstack/moondata/pipe",
   "moonbitstack/moonjax/spec" @jax_spec,
   "moonbitstack/moonpgq",
+  "moonbitstack/moonstat/metrics" @stat_metrics,
 }
 
 import {

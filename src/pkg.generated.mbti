@@ -2,42 +2,164 @@
 package "moonbitstack/moongl"
 
 import {
+  "moonbitstack/moondata/dataset",
+  "moonbitstack/moondata/pipe",
+  "moonbitstack/moongl/auto",
   "moonbitstack/moongl/data",
   "moonbitstack/moongl/mp",
   "moonbitstack/moongl/nn",
   "moonbitstack/moongl/sample",
   "moonbitstack/moonjax/spec",
+  "moonbitstack/moonpgq",
 }
 
 // Values
+pub fn batch_graph_collate() -> @pipe.Collate[@data.GraphData, @data.BatchGraph]
+
 pub fn cluster_gcn_partition(@data.GraphData, Int32) -> Array[Array[Int32]]
+
+pub fn complex_score(ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double]) -> Double
+
+pub fn distmult_score(ArrayView[Double], ArrayView[Double], ArrayView[Double]) -> Double
+
+pub fn from_pgq(&@moonpgq.Graph, Array[String], label? : String, edge_labels? : Array[String]) -> (@data.GraphData, Array[@moonpgq.Value]) raise @spec.Refused
+
+pub fn from_relational(@dataset.RelationalDataset, cutoff_time? : Int64) -> @data.HeteroGraphData raise @spec.Refused
+
+pub fn global_add_pool(@spec.Tensor, @data.BatchGraph) -> @spec.Tensor raise @spec.Refused
+
+pub fn global_max_pool(@spec.Tensor, @data.BatchGraph) -> @spec.Tensor raise @spec.Refused
+
+pub fn global_mean_pool(@spec.Tensor, @data.BatchGraph) -> @spec.Tensor raise @spec.Refused
+
+pub fn laplacian_pe(@data.GraphData, k? : Int32) -> @spec.Tensor raise @spec.Refused
+
+pub fn link_hits_at_k(ArrayView[Int32], k? : Int32) -> Double raise @spec.Refused
+
+pub fn link_mrr(Array[Array[Double]], Array[Array[Double]]) -> Double raise @spec.Refused
+
+pub fn maml_gnn_adapt((@spec.Tensor) -> @spec.Tensor raise @spec.Refused, @spec.Tensor, inner_lr? : Double, steps? : Int32) -> @spec.Tensor raise @spec.Refused
+
+pub fn proto_gnn_logits(@spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn random_walk_se(@data.GraphData, steps? : Int32) -> @spec.Tensor raise @spec.Refused
+
+pub fn rotate_score(ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double]) -> Double
 
 pub fn scatter_add(@spec.Tensor, Array[Int32], Int32) -> @spec.Tensor raise @spec.Refused
 
 pub fn scatter_max(@spec.Tensor, Array[Int32], Int32) -> @spec.Tensor raise @spec.Refused
 
+pub fn scatter_max_diff(@spec.Tensor, Array[Int32], Int32) -> @spec.Tensor raise @spec.Refused
+
 pub fn scatter_mean(@spec.Tensor, Array[Int32], Int32) -> @spec.Tensor raise @spec.Refused
+
+pub fn scatter_softmax(@spec.Tensor, Array[Int32], Int32) -> @spec.Tensor raise @spec.Refused
+
+pub fn transe_score(ArrayView[Double], ArrayView[Double], ArrayView[Double]) -> Double
+
+pub fn tune_gin_eps_pso(@data.GraphData, @spec.Tensor, @spec.Tensor, eps_min? : Double, eps_max? : Double, n_particles? : Int32, max_iter? : Int32, seed? : UInt64) -> @auto.AutoGlResult raise @spec.Refused
+
+pub fn tune_gnn_tpe_asha((Double, Double) -> Double, space? : @auto.GnnSpace, n_trials? : Int32, seed? : UInt64) -> (Double, Double, Double) raise @spec.Refused
 
 // Errors
 
 // Types and methods
 
 // Type aliases
+pub using @nn {type AppnpConv}
+
+pub using @auto {type AutoGlResult}
+
+pub using @auto {type AutoGraphFeat}
+
+pub using @data {type BatchGraph}
+
+pub using @nn {type ChebConv}
+
+pub using @sample {type ClusterGcnSampler}
+
+pub using @nn {type DiffPool}
+
+pub using @nn {type EdgeConv}
+
+pub using @nn {type EgnnConv}
+
 pub using @nn {type GatConv}
+
+pub using @nn {type GatV2Conv}
+
+pub using @nn {type Gcn2Conv}
 
 pub using @nn {type GcnConv}
 
+pub using @data {type GeomGraph}
+
 pub using @nn {type GinConv}
+
+pub using @nn {type GineConv}
+
+pub using @nn {type GnnExplainer}
+
+pub using @auto {type GnnSpace}
+
+pub using @nn {type GpsLayer}
 
 pub using @data {type GraphData}
 
+pub using @data {type GraphDataset}
+
+pub using @auto {type GraphEnsemble}
+
+pub using @sample {type GraphEpisode}
+
+pub using @sample {type GraphEpisodicSampler}
+
+pub using @nn {type GraphLayer}
+
+pub using @sample {type GraphSaintSampler}
+
 pub using @data {type HeteroGraphData}
+
+pub using @nn {type HgtConv}
+
+pub using @nn {type HypergraphConv}
+
+pub using @data {type HypergraphData}
+
+pub using @nn {type JkMode}
+
+pub using @nn {type JumpingKnowledge}
+
+pub using @sample {type NegativeEdgeSampler}
 
 pub using @sample {type NeighborSampler}
 
+pub using @nn {type PaiNnLayer}
+
+pub using @mp {type PnaAggregator}
+
+pub using @nn {type PnaConv}
+
+pub using @nn {type PoolResult}
+
+pub using @nn {type RgcnConv}
+
+pub using @nn {type SagPool}
+
 pub using @nn {type SageConv}
 
+pub using @sample {type SaintSubgraph}
+
+pub using @nn {type SgcConv}
+
+pub using @data {type TemporalGraph}
+
 pub using @spec {type Tensor}
+
+pub using @nn {type TgnMemory}
+
+pub using @nn {type TopKPool}
 
 pub using @mp {trait MessagePassing}
 

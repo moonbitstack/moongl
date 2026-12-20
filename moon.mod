@@ -1,6 +1,6 @@
 name = "moonbitstack/moongl"
 
-version = "0.1.1"
+version = "0.2.0"
 
 readme = "README.md"
 
@@ -19,17 +19,19 @@ keywords = [
   "moonbit",
 ]
 
-description = "Graph Neural Network framework in MoonBit over moondl and moonjax: CSR/COO GraphData, differentiable sparse MessagePassing, Neighbor/GraphSAINT/ClusterGCN samplers, and GCN/GAT/SAGE/GIN/RGCN layers."
+description = "Graph Neural Network framework in MoonBit over moondl and moonjax: CSR/COO GraphData, HeteroGraphData, HypergraphData, GeomGraph, differentiable sparse MessagePassing, Neighbor/GraphSAINT/ClusterGCN samplers, full GNN zoo, E(3) equivariant layers, pooling, explainer and auto graph learning."
 
 import {
-  "moonbitstack/moondl@0.1.1",
-  "moonbitstack/moonjax@0.1.1",
-  "moonbitstack/moonvec@0.2.2",
-  "moonbitstack/moongraph@0.3.3",
-  "moonbitstack/moonrand@0.2.3",
   "moonbitstack/moondask@0.1.3",
-  "moonbitstack/moonpgq@0.1.1",
-  "moonbitstack/moonopt@0.1.1",
+  "moonbitstack/moondata@0.3.0",
+  "moonbitstack/moondl@0.2.0",
+  "moonbitstack/moongraph@0.3.4",
+  "moonbitstack/moonjax@0.2.0",
+  "moonbitstack/moonopt@0.2.0",
+  "moonbitstack/moonpgq@0.1.2",
+  "moonbitstack/moonrand@0.2.3",
+  "moonbitstack/moonstat@0.2.0",
+  "moonbitstack/moonvec@0.2.3",
 }
 
 source = "src"

@@ -1,11 +1,19 @@
 import {
+  "moonbitstack/moongl/auto",
   "moonbitstack/moongl/data",
   "moonbitstack/moongl/mp",
   "moonbitstack/moongl/nn",
   "moonbitstack/moongl/sample",
-  "moonbitstack/moonjax/spec" @jax_spec,
+  "moonbitstack/moonjax/spec",
 }
 
 import {
+  "moonbitlang/core/math",
+  "moonbitstack/moondata/col",
+  "moonbitstack/moondata/dataset",
+  "moonbitstack/moondata/pipe",
+  "moonbitstack/moondata/sample" @data_sample,
+  "moonbitstack/moondl/module" @dl_mod,
   "moonbitstack/moonjax",
+  "moonbitstack/moonjax/spec" @jax_spec,
 } for "test"

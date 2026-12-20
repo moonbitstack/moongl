@@ -2,13 +2,21 @@
 package "moonbitstack/moongl/laws"
 
 // Values
+pub fn batch_graph_edge_conservation(Int32, Int32) -> Int32
+
+pub fn batch_graph_node_conservation(Int32, Int32) -> Int32
+
 pub fn cluster_id_valid(Int32, Int32) -> Int32
 
 pub fn csr_row_len(Int32, Int32) -> Int32
 
 pub fn edge_count_with_self_loops(Int32, Int32) -> Int32
 
+pub fn egnn_coord_dim_preserved(Int32) -> Int32
+
 pub fn fanout_bounded(Int32, Int32) -> Int32
+
+pub fn hyperedge_index_valid(Int32, Int32) -> Int32
 
 pub fn valid_edge_endpoint(Int32, Int32) -> Int32
 

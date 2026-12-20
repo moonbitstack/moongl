@@ -1,0 +1,48 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moongl/auto"
+
+import {
+  "moonbitstack/moongl/data",
+  "moonbitstack/moonjax/spec",
+}
+
+// Values
+pub fn maml_gnn_adapt((@spec.Tensor) -> @spec.Tensor raise @spec.Refused, @spec.Tensor, inner_lr? : Double, steps? : Int32) -> @spec.Tensor raise @spec.Refused
+
+pub fn proto_gnn_logits(@spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn tune_gin_eps_pso(@data.GraphData, @spec.Tensor, @spec.Tensor, eps_min? : Double, eps_max? : Double, n_particles? : Int32, max_iter? : Int32, seed? : UInt64) -> AutoGlResult raise @spec.Refused
+
+pub fn tune_gnn_tpe_asha((Double, Double) -> Double, space? : GnnSpace, n_trials? : Int32, seed? : UInt64) -> (Double, Double, Double) raise @spec.Refused
+
+// Errors
+
+// Types and methods
+pub(all) struct AutoGlResult {
+  best_eps : Double
+  best_loss : Double
+}
+
+pub struct AutoGraphFeat {
+  rw_steps : Int32
+}
+pub fn AutoGraphFeat::new(rw_steps? : Int32) -> Self
+pub fn AutoGraphFeat::transform(Self, @data.GraphData) -> @data.GraphData raise @spec.Refused
+
+pub struct GnnSpace {
+  eps_min : Double
+  eps_max : Double
+  alpha_min : Double
+  alpha_max : Double
+}
+pub fn GnnSpace::new(eps_min? : Double, eps_max? : Double, alpha_min? : Double, alpha_max? : Double) -> Self
+
+pub struct GraphEnsemble {
+  weights : Array[Double]
+}
+pub fn GraphEnsemble::combine(Self, Array[@spec.Tensor]) -> @spec.Tensor raise @spec.Refused
+pub fn GraphEnsemble::new(Array[Double]) -> Self
+
+// Type aliases
+
+// Traits

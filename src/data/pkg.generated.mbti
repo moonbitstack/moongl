@@ -2,16 +2,50 @@
 package "moonbitstack/moongl/data"
 
 import {
+  "moonbitstack/moondata/col",
+  "moonbitstack/moondata/dataset",
+  "moonbitstack/moondata/pipe",
   "moonbitstack/moonjax/spec",
   "moonbitstack/moonpgq",
 }
 
 // Values
+pub fn batch_graph_collate() -> @pipe.Collate[GraphData, BatchGraph]
+
 pub fn from_pgq(&@moonpgq.Graph, Array[String], label? : String, edge_labels? : Array[String]) -> (GraphData, Array[@moonpgq.Value]) raise @spec.Refused
+
+pub fn from_relational(@dataset.RelationalDataset, cutoff_time? : Int64) -> HeteroGraphData raise @spec.Refused
+
+pub fn laplacian_pe(GraphData, k? : Int32) -> @spec.Tensor raise @spec.Refused
+
+pub fn link_hits_at_k(ArrayView[Int32], k? : Int32) -> Double raise @spec.Refused
+
+pub fn link_mrr(Array[Array[Double]], Array[Array[Double]]) -> Double raise @spec.Refused
+
+pub fn random_walk_se(GraphData, steps? : Int32) -> @spec.Tensor raise @spec.Refused
 
 // Errors
 
 // Types and methods
+pub struct BatchGraph {
+  graph : GraphData
+  batch : Array[Int32]
+  ptr : Array[Int32]
+  num_graphs : Int32
+}
+pub fn BatchGraph::from_graphs(Array[GraphData]) -> Self raise @spec.Refused
+
+pub struct GeomGraph {
+  num_nodes : Int32
+  edge_src : Array[Int32]
+  edge_dst : Array[Int32]
+  x : @spec.Tensor
+  pos : @spec.Tensor
+}
+pub fn GeomGraph::edge_distances(Self) -> @spec.Tensor raise @spec.Refused
+pub fn GeomGraph::edge_vectors(Self) -> @spec.Tensor raise @spec.Refused
+pub fn GeomGraph::new(Int32, Array[Int32], Array[Int32], @spec.Tensor, @spec.Tensor) -> Self raise @spec.Refused
+
 pub struct GraphData {
   num_nodes : Int32
   edge_src : Array[Int32]
@@ -23,11 +57,42 @@ pub fn GraphData::symmetric_norm_adj(Self) -> @spec.Tensor raise @spec.Refused
 pub fn GraphData::to_csr(Self) -> (Array[Int32], Array[Int32])
 pub fn GraphData::with_self_loops(Self) -> Self
 
+pub struct GraphDataset {
+  graphs : Array[GraphData]
+}
+pub fn GraphDataset::as_dataset(Self) -> @dataset.Dataset[GraphData] raise @col.Refused
+pub fn GraphDataset::length(Self) -> Int32
+pub fn GraphDataset::new(Array[GraphData]) -> Self
+
 pub struct HeteroGraphData {
   node_feats : Map[String, @spec.Tensor]
   edge_types : Map[String, (Array[Int32], Array[Int32])]
 }
+pub fn HeteroGraphData::add_edge_type(Self, String, String, String, Array[Int32], Array[Int32]) -> Unit raise @spec.Refused
+pub fn HeteroGraphData::add_node_type(Self, String, @spec.Tensor) -> Unit
+pub fn HeteroGraphData::edge_type_names(Self) -> Array[String]
 pub fn HeteroGraphData::new() -> Self
+pub fn HeteroGraphData::node_types(Self) -> Array[String]
+
+pub struct HypergraphData {
+  num_nodes : Int32
+  num_hyperedges : Int32
+  incidence_node : Array[Int32]
+  incidence_edge : Array[Int32]
+  x : @spec.Tensor
+}
+pub fn HypergraphData::new(Int32, Int32, Array[Int32], Array[Int32], @spec.Tensor) -> Self raise @spec.Refused
+
+pub struct TemporalGraph {
+  num_nodes : Int32
+  src : Array[Int32]
+  dst : Array[Int32]
+  timestamps : Array[Int64]
+  edge_feat : @spec.Tensor?
+  x : @spec.Tensor
+}
+pub fn TemporalGraph::as_of(Self, Int64) -> Self raise @spec.Refused
+pub fn TemporalGraph::new(Int32, Array[Int32], Array[Int32], Array[Int64], @spec.Tensor, edge_feat? : @spec.Tensor) -> Self raise @spec.Refused
 
 // Type aliases
 

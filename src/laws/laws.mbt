@@ -63,3 +63,56 @@ pub fn valid_edge_endpoint(
     node
   }
 }
+
+///|
+/// BatchGraph node count equals sum of member graph node counts.
+pub fn batch_graph_node_conservation(
+  n1 : Int32,
+  n2 : Int32,
+) -> Int32 where {
+  proof_require: n1 >= 0 && n2 >= 0 && n1 <= 1000000 && n2 <= 1000000,
+  proof_ensure: r => r == n1 + n2 && r >= n1 && r >= n2,
+} {
+  n1 + n2
+}
+
+///|
+/// BatchGraph edge count equals sum of member graph edge counts.
+pub fn batch_graph_edge_conservation(
+  e1 : Int32,
+  e2 : Int32,
+) -> Int32 where {
+  proof_require: e1 >= 0 && e2 >= 0 && e1 <= 1000000 && e2 <= 1000000,
+  proof_ensure: r => r == e1 + e2 && r >= e1 && r >= e2,
+} {
+  e1 + e2
+}
+
+///|
+/// Clamped hyperedge index always stays strictly inside `[0, num_hyperedges)`.
+pub fn hyperedge_index_valid(
+  idx : Int32,
+  num_hyperedges : Int32,
+) -> Int32 where {
+  proof_require: num_hyperedges > 0,
+  proof_ensure: r => 0 <= r && r < num_hyperedges,
+} {
+  if idx < 0 {
+    0
+  } else if idx >= num_hyperedges {
+    num_hyperedges - 1
+  } else {
+    idx
+  }
+}
+
+///|
+/// EGNN coordinate update preserves the 3D coordinate dimension.
+pub fn egnn_coord_dim_preserved(
+  dim : Int32,
+) -> Int32 where {
+  proof_require: dim == 3,
+  proof_ensure: r => r == 3,
+} {
+  dim
+}

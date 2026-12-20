@@ -1,0 +1,9 @@
+import {
+  "moonbitstack/moondl/auto" @dl_auto,
+  "moonbitstack/moongl/data",
+  "moonbitstack/moongl/mp",
+  "moonbitstack/moongl/nn",
+  "moonbitstack/moonjax/spec" @jax_spec,
+  "moonbitstack/moonopt/bo",
+  "moonbitstack/moonopt/spec" @opt_spec,
+}

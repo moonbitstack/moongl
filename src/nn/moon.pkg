@@ -1,8 +1,9 @@
 import {
+  "moonbitlang/core/math",
   "moonbitstack/moondl/module" @dl_mod,
   "moonbitstack/moondl/nn" @dl_nn,
   "moonbitstack/moongl/data",
   "moonbitstack/moongl/mp",
+  "moonbitstack/moonjax",
   "moonbitstack/moonjax/spec" @jax_spec,
-  "moonbitstack/moonopt/bo",
 }
