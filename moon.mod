@@ -1,6 +1,6 @@
 name = "moonbitstack/moongl"
 
-version = "0.2.0"
+version = "0.2.1"
 
 readme = "README.md"
 
@@ -24,7 +24,7 @@ description = "Graph Neural Network framework in MoonBit over moondl and moonjax
 import {
   "moonbitstack/moondask@0.1.3",
   "moonbitstack/moondata@0.3.0",
-  "moonbitstack/moondl@0.2.0",
+  "moonbitstack/moondl@0.2.1",
   "moonbitstack/moongraph@0.3.4",
   "moonbitstack/moonjax@0.2.0",
   "moonbitstack/moonopt@0.2.0",
