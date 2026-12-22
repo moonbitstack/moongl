@@ -116,3 +116,26 @@ pub fn egnn_coord_dim_preserved(
 } {
   dim
 }
+
+///|
+/// Jraph static padded batch dummy quota is always non-negative and sums exactly to `n_quota`.
+pub fn law_padded_graph_quota_exact(
+  real_count : Int32,
+  n_quota : Int32,
+) -> Int32 where {
+  proof_require: real_count >= 0 && n_quota >= real_count && n_quota <= 1000000,
+  proof_ensure: dummy => dummy >= 0 && real_count + dummy == n_quota,
+} {
+  n_quota - real_count
+}
+
+///|
+/// Temporal graph neighbor sampling strictly rejects future edges (`edge_ts <= seed_ts`).
+pub fn law_temp_sampler_no_future(
+  edge_ts : Int64,
+  seed_ts : Int64,
+) -> Bool where {
+  proof_ensure: keep => !keep || edge_ts <= seed_ts,
+} {
+  edge_ts <= seed_ts
+}

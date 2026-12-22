@@ -10,6 +10,8 @@ import {
 }
 
 // Values
+pub fn ba_house_motif() -> (GraphData, Array[Int32]) raise @spec.Refused
+
 pub fn batch_graph_collate() -> @pipe.Collate[GraphData, BatchGraph]
 
 pub fn from_pgq(&@moonpgq.Graph, Array[String], label? : String, edge_labels? : Array[String]) -> (GraphData, Array[@moonpgq.Value]) raise @spec.Refused
@@ -22,7 +24,15 @@ pub fn link_hits_at_k(ArrayView[Int32], k? : Int32) -> Double raise @spec.Refuse
 
 pub fn link_mrr(Array[Array[Double]], Array[Array[Double]]) -> Double raise @spec.Refused
 
+pub fn pad_graphs(ArrayView[GraphData], n_node~ : Int32, n_edge~ : Int32) -> PaddedBatch raise @spec.Refused
+
 pub fn random_walk_se(GraphData, steps? : Int32) -> @spec.Tensor raise @spec.Refused
+
+pub fn sbm_graph(Int32, n_blocks? : Int32, feat_dim? : Int32) -> (GraphData, Array[Int32]) raise @spec.Refused
+
+pub fn unpad_preds(PaddedBatch, ArrayView[Double]) -> Array[Double]
+
+pub fn wl_hard_pair() -> (GraphData, GraphData) raise @spec.Refused
 
 // Errors
 
@@ -82,6 +92,16 @@ pub struct HypergraphData {
   x : @spec.Tensor
 }
 pub fn HypergraphData::new(Int32, Int32, Array[Int32], Array[Int32], @spec.Tensor) -> Self raise @spec.Refused
+
+pub struct PaddedBatch {
+  graph : GraphData
+  node_mask : Array[Double]
+  edge_mask : Array[Double]
+  graph_ids : Array[Int32]
+  real_nodes : Int32
+  real_edges : Int32
+  n_graphs : Int32
+}
 
 pub struct TemporalGraph {
   num_nodes : Int32

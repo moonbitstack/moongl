@@ -42,7 +42,7 @@ pub fn tune_gin_eps_pso(
       _ => 1.0e12
     }
   }
-  let res = @bo.solve_pso(
+  let res = @swarm.solve_pso(
     obj,
     [eps_min],
     [eps_max],

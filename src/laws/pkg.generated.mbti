@@ -18,6 +18,10 @@ pub fn fanout_bounded(Int32, Int32) -> Int32
 
 pub fn hyperedge_index_valid(Int32, Int32) -> Int32
 
+pub fn law_padded_graph_quota_exact(Int32, Int32) -> Int32
+
+pub fn law_temp_sampler_no_future(Int64, Int64) -> Bool
+
 pub fn valid_edge_endpoint(Int32, Int32) -> Int32
 
 // Errors

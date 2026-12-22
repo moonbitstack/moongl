@@ -11,7 +11,15 @@ import {
 // Values
 pub fn complex_score(ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double]) -> Double
 
+pub fn dimenet_angle_cos(ArrayView[Double], ArrayView[Double]) -> Double
+
+pub fn dimenet_angular_basis(Double, Double, cutoff? : Double) -> Array[Double]
+
 pub fn distmult_score(ArrayView[Double], ArrayView[Double], ArrayView[Double]) -> Double
+
+pub fn drnl_label(Int32, Int32) -> Int32
+
+pub fn drnl_labeling(@data.GraphData, Int32, Int32) -> Array[Int32]
 
 pub fn global_add_pool(@spec.Tensor, @data.BatchGraph) -> @spec.Tensor raise @spec.Refused
 
@@ -19,9 +27,19 @@ pub fn global_max_pool(@spec.Tensor, @data.BatchGraph) -> @spec.Tensor raise @sp
 
 pub fn global_mean_pool(@spec.Tensor, @data.BatchGraph) -> @spec.Tensor raise @spec.Refused
 
+pub fn pg_explainer_scores(@data.GraphData, @spec.Tensor) -> Array[Double] raise @spec.Refused
+
 pub fn rotate_score(ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double]) -> Double
 
+pub fn schnet_rbf(Double, ArrayView[Double], gamma? : Double) -> Array[Double]
+
+pub fn set2set_pool(@spec.Tensor, steps? : Int32) -> @spec.Tensor raise @spec.Refused
+
+pub fn to_hetero_aggr(Array[(String, @data.GraphData)], (@data.GraphData) -> @spec.Tensor raise @spec.Refused) -> @spec.Tensor raise @spec.Refused
+
 pub fn transe_score(ArrayView[Double], ArrayView[Double], ArrayView[Double]) -> Double
+
+pub fn wl_subtree_kernel(@data.GraphData, @data.GraphData, iters? : Int32) -> Double
 
 // Errors
 
