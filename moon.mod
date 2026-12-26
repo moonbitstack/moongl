@@ -1,6 +1,6 @@
 name = "moonbitstack/moongl"
 
-version = "0.3.1"
+version = "0.3.2"
 
 readme = "README.md"
 
@@ -32,16 +32,16 @@ keywords = [
 description = "Graph neural networks over moondl and moonjax: Jraph static padded batches, heterogeneous/hypergraph/temporal/3D equivariant layers, SchNet/DimeNet, SEAL link prediction, WL kernel, and AutoGL."
 
 import {
-  "moonbitstack/moondask@0.1.7",
-  "moonbitstack/moondata@0.3.3",
-  "moonbitstack/moondl@0.3.1",
-  "moonbitstack/moongraph@0.4.1",
-  "moonbitstack/moonjax@0.3.1",
-  "moonbitstack/moonopt@0.2.3",
-  "moonbitstack/moonpgq@0.1.5",
-  "moonbitstack/moonrand@0.3.1",
-  "moonbitstack/moonstat@0.2.3",
-  "moonbitstack/moonvec@0.2.6",
+  "moonbitstack/moondask@0.1.8",
+  "moonbitstack/moondata@0.3.4",
+  "moonbitstack/moondl@0.3.2",
+  "moonbitstack/moongraph@0.4.2",
+  "moonbitstack/moonjax@0.3.2",
+  "moonbitstack/moonopt@0.2.4",
+  "moonbitstack/moonpgq@0.1.6",
+  "moonbitstack/moonrand@0.4.0",
+  "moonbitstack/moonstat@0.2.4",
+  "moonbitstack/moonvec@0.2.7",
 }
 
 source = "src"
