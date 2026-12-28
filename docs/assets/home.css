@@ -1,0 +1,190 @@
+/* moongl — home page: hero, facts, package index and quick start. */
+
+.hero { padding: 108px 0 88px; }
+
+.hero .eyebrow { margin-bottom: 36px; }
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.25fr .72fr;
+  gap: 64px;
+  align-items: end;
+}
+
+.hero h1 { font-size: clamp(44px, 5.8vw, 76px); }
+.hero h1 em { display: block; }
+
+.hero-side .prose { max-width: 37ch; }
+
+.hero-side .links {
+  margin-top: 30px;
+  display: flex;
+  gap: 26px;
+  flex-wrap: wrap;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  border-top: 1px solid var(--line);
+  margin-top: 72px;
+  padding-top: 18px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.facts b {
+  display: block;
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: 13px;
+  letter-spacing: 0;
+  color: var(--ink);
+  margin-top: 7px;
+  text-transform: none;
+}
+
+/* ---------- sections ---------- */
+.section {
+  border-top: 1px solid var(--line);
+  padding: 52px 0 92px;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  margin-bottom: 34px;
+}
+.section-head .num {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .2em;
+  color: var(--faint);
+}
+.section-head h2 {
+  font-weight: 400;
+  font-size: 24px;
+  letter-spacing: -.02em;
+  line-height: 1.25;
+}
+
+/* ---------- packages ---------- */
+.pkg-list { border-top: 1px solid var(--line-soft); }
+
+.pkg-row {
+  display: grid;
+  grid-template-columns: 290px 1fr;
+  gap: 40px;
+  padding: 17px 0;
+  border-bottom: 1px solid var(--line-soft);
+  align-items: baseline;
+}
+.pkg-name {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .01em;
+  color: var(--ink);
+}
+.pkg-row p {
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--muted);
+}
+
+/* ---------- quick start ---------- */
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1.12fr;
+  gap: 56px;
+  align-items: start;
+}
+.split .shell {
+  margin-top: 24px;
+  padding: 12px 16px;
+  font-size: 11.5px;
+}
+
+/* ---------- consistency ---------- */
+.matrix {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.matrix th {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 400;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--faint);
+  text-align: left;
+  padding: 0 18px 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.matrix td {
+  padding: 13px 18px 13px 0;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--muted);
+  vertical-align: baseline;
+}
+.matrix td:first-child { color: var(--ink); }
+.matrix td:last-child { font-family: var(--mono); font-size: 11.5px; }
+
+/* ---------- explore ---------- */
+.explore {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 44px;
+}
+.card-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  padding-top: 16px;
+  border-top: 1px solid var(--ink);
+  transition: border-color .2s;
+}
+.card-link h3 {
+  font-weight: 500;
+  font-size: 17px;
+  letter-spacing: -.01em;
+  margin-bottom: 10px;
+}
+.card-link p {
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--muted);
+}
+.card-link .more {
+  display: inline-block;
+  margin-top: 16px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--faint);
+  transition: color .2s;
+}
+.card-link:hover .more { color: var(--ink); }
+
+@media (max-width: 940px) {
+  .hero { padding: 76px 0 64px; }
+  .hero-grid { grid-template-columns: 1fr; gap: 32px; }
+  .facts { margin-top: 52px; }
+  .split { grid-template-columns: 1fr; gap: 32px; }
+  .pkg-row { grid-template-columns: 220px 1fr; gap: 24px; }
+  .explore { grid-template-columns: 1fr; gap: 32px; }
+}
+
+@media (max-width: 600px) {
+  .hero { padding: 58px 0 52px; }
+  .facts { grid-template-columns: 1fr; gap: 15px; }
+  .pkg-row { grid-template-columns: 1fr; gap: 6px; }
+  .section { padding: 40px 0 68px; }
+  .matrix th:nth-child(2),
+  .matrix td:nth-child(2) { display: none; }
+}

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Guide — moongl</title>
+<meta name="description" content="Install moongl, build CSR/COO graphs, run message passing layers, sample mini-batches and check the proved laws.">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/page.css">
+<script>
+(function () {
+  var KEY = "moongl.theme", theme;
+  try { theme = localStorage.getItem(KEY); } catch (e) {}
+  if (theme !== "light" && theme !== "dark") {
+    theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  document.documentElement.dataset.theme = theme;
+})();
+</script>
+<script defer src="assets/site.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="index.html" aria-label="moongl home">
+      <svg viewBox="0 0 56 56" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+          <path d="M37.64 12.54 L24.29 14.67"/>
+          <path d="M22.53 21.29 L28.76 26.33"/>
+          <path d="M27.03 36.59 L15.01 40.92"/>
+        </g>
+        <g fill="none" stroke="currentColor" stroke-width="1.9">
+          <circle cx="16" cy="16" r="8.4"/>
+          <circle cx="37" cy="33" r="10.6"/>
+        </g>
+        <circle cx="41" cy="12" r="3.4" fill="currentColor"/>
+        <circle cx="12" cy="42" r="3.2" fill="currentColor"/>
+        <circle class="pulse" cx="41" cy="12" r="2.6" fill="currentColor">
+          <animateMotion dur="6s" repeatCount="indefinite" path="M41 12 L16 16 L37 33 L12 42"/>
+        </circle>
+      </svg>
+      <b>moongl</b>
+    </a>
+    <nav aria-label="Primary">
+      <a href="index.html">Overview</a>
+      <a class="on" href="guide.html">Guide</a>
+      <a href="lab.html">Lab</a>
+      <a href="api.html">API</a>
+      <a class="keep" href="https://github.com/moonbitstack/moongl">GitHub <span class="arrow">↗</span></a>
+      <button class="theme" type="button" data-theme-toggle aria-label="Switch to dark theme">Dark</button>
+    </nav>
+  </header>
+
+  <main>
+    <div class="page-head">
+      <div class="eyebrow">02 — Guide</div>
+      <h1>From COO lists to<em>message passing.</em></h1>
+      <p class="lede prose">A short tour of the core packages: how graphs are stored, how features move across edges, what the layers compute and how to sample large graphs into mini-batches.</p>
+    </div>
+
+    <article class="doc">
+      <section id="install">
+        <h2><span class="num">01</span>Install and run</h2>
+        <p class="prose">Add <code>moonbitstack/moongl</code> to the module. The umbrella package re-exports the graph container, the message-passing trait, the four layers and the sampler.</p>
+        <pre class="shell"><code>moon add moonbitstack/moongl@0.3.2</code></pre>
+        <p class="prose">Build a three-node graph, run one GCN layer and inspect the output shape.</p>
+        <pre data-lang="mbt"><code>test "guide quick start" {
+  let g = @moongl.GraphData::new(
+    3,
+    [0, 1],
+    [1, 2],
+    @moongl.Tensor::ones([3, 2]),
+  )
+  let gcn = @moongl.GcnConv::new(2, 2)
+  let out = @moongl.MessagePassing::propagate(gcn, g, g.x)
+  assert_eq(out.shape(), [3, 2])
+}</code></pre>
+        <p class="note">Every block on this page is compiled against the current source by <code>scripts/check_snippets.py</code>.</p>
+      </section>
+
+      <section id="graph-data">
+        <h2><span class="num">02</span>Graph data: COO in, CSR out</h2>
+        <p class="prose"><code>GraphData</code> stores node features <code>x</code> and directed edges as a pair of COO lists, <code>edge_src</code> and <code>edge_dst</code>. <code>to_csr()</code> buckets edges by destination and returns the classic CSR pair <code>(row_ptr, col_idx)</code>.</p>
+        <pre data-lang="mbt"><code>test "guide csr" {
+  let g = @moongl.GraphData::new(
+    3,
+    [0, 1],
+    [1, 2],
+    @moongl.Tensor::ones([3, 2]),
+  )
+  let (row_ptr, col_idx) = g.to_csr()
+  let expected_ptr : Array[Int32] = [0, 0, 1, 2]
+  let expected_idx : Array[Int32] = [0, 1]
+  assert_eq(row_ptr, expected_ptr)
+  assert_eq(col_idx, expected_idx)
+}</code></pre>
+        <p class="prose">For a GCN-style layer, add self loops and normalise the adjacency by degree. <code>symmetric_norm_adj()</code> returns <code>D<sup>-1/2</sup> A D<sup>-1/2</sup></code> as a dense tensor.</p>
+        <pre data-lang="mbt"><code>test "guide self loops" {
+  let g = @moongl.GraphData::new(
+    2,
+    [0],
+    [1],
+    @moongl.Tensor::ones([2, 1]),
+  )
+  let with_loops = g.with_self_loops()
+  assert_eq(with_loops.edge_src.length(), 3)
+  let normalized = with_loops.symmetric_norm_adj()
+  assert_eq(normalized.shape(), [2, 2])
+}</code></pre>
+        <p class="note"><code>HeteroGraphData</code> holds typed node features and typed edge lists for heterogeneous graphs, and <code>@moongl/data.from_pgq</code> turns a property-graph query result into a <code>GraphData</code> plus the matching vertex ids.</p>
+      </section>
+
+      <section id="layers">
+        <h2><span class="num">03</span>Message passing and layers</h2>
+        <p class="prose">A layer is any type that implements <code>MessagePassing</code>. Call <code>propagate</code> to run one hop from a graph and a feature tensor.</p>
+        <pre data-lang="mbt"><code>test "guide layers" {
+  let g = @moongl.GraphData::new(
+    3,
+    [0, 1],
+    [1, 2],
+    @moongl.Tensor::ones([3, 2]),
+  )
+  let w = @moongl.Tensor::ones([2, 2])
+  let gcn = @moongl.GcnConv::new(2, 2)
+  let gat = @moongl.GatConv::new(2, 2)
+  let sage = @moongl.SageConv::from_weights(w, w)
+  let gin = @moongl.GinConv::from_weight(w, eps=0.1)
+  assert_eq(@moongl.MessagePassing::propagate(gcn, g, g.x).shape(), [3, 2])
+  assert_eq(@moongl.MessagePassing::propagate(gat, g, g.x).shape(), [3, 2])
+  assert_eq(@moongl.MessagePassing::propagate(sage, g, g.x).shape(), [3, 2])
+  assert_eq(@moongl.MessagePassing::propagate(gin, g, g.x).shape(), [3, 2])
+}</code></pre>
+        <ul class="plain">
+          <li><b>GcnConv</b> Normalised adjacency times projected features; self loops on by default.</li>
+          <li><b>GatConv</b> Projected features mixed with a softmax adjacency over each node's neighbourhood.</li>
+          <li><b>SageConv</b> Self projection plus a projection of the mean neighbour message.</li>
+          <li><b>GinConv</b> Sum aggregation with a learnable epsilon: <code>(1 + eps) x + sum(x_nbr)</code>.</li>
+        </ul>
+        <p class="note">Beyond these four, <code>nn</code> ships the wider zoo: <code>ChebConv</code>, <code>SgcConv</code>, <code>AppnpConv</code>, <code>Gcn2Conv</code>, <code>GatV2Conv</code>, <code>GineConv</code>, <code>EdgeConv</code>, <code>PnaConv</code>, <code>HypergraphConv</code>, <code>RgcnConv</code>, <code>HgtConv</code>, <code>GpsLayer</code>, <code>EgnnConv</code>, <code>PaiNnLayer</code> and <code>TgnMemory</code>, along with KG scorers, graph pooling and <code>GnnExplainer</code>.</p>
+      </section>
+
+      <section id="scatter">
+        <h2><span class="num">04</span>Sparse scatter operators</h2>
+        <p class="prose">The message operators are public and differentiable. Each takes source rows, a destination index per row and the number of target nodes.</p>
+        <pre data-lang="mbt"><code>test "guide scatter" {
+  let src = @moongl.Tensor::ones([2, 2])
+  let out = @moongl.scatter_mean(src, [1, 1], 3)
+  assert_eq(out.shape(), [3, 2])
+  let values = out.to_doubles()
+  assert_eq(values[0], 0.0)
+  assert_eq(values[2], 1.0)
+}</code></pre>
+        <p class="note"><code>scatter_add</code> sums rows that share a destination, <code>scatter_mean</code> divides by the destination count and <code>scatter_max</code> keeps the element-wise maximum. <code>scatter_softmax</code> and <code>scatter_max_diff</code> carry custom VJPs, and <code>PnaAggregator</code> combines mean, max, min and standard deviation.</p>
+      </section>
+
+      <section id="sampling">
+        <h2><span class="num">05</span>Mini-batches: sampling and partitioning</h2>
+        <p class="prose"><code>NeighborSampler</code> keeps at most <code>fanout</code> incoming neighbours per seed node. <code>cluster_gcn_partition</code> splits nodes into ClusterGCN style clusters.</p>
+        <p class="note">The <code>sample</code> package also provides <code>ClusterGcnSampler</code>, <code>GraphSaintSampler</code>, <code>NegativeEdgeSampler</code> and <code>GraphEpisodicSampler</code>.</p>
+        <pre data-lang="mbt"><code>test "guide sampling" {
+  let g = @moongl.GraphData::new(
+    4,
+    [0, 1, 2],
+    [1, 2, 3],
+    @moongl.Tensor::ones([4, 2]),
+  )
+  let sampler = @moongl.NeighborSampler::new(fanout=2)
+  let (src, dst) = sampler.sample(g, [1, 2])
+  assert_eq(src.length(), dst.length())
+  let parts = @moongl.cluster_gcn_partition(g, 2)
+  assert_eq(parts.length(), 2)
+}</code></pre>
+      </section>
+
+      <section id="autogl">
+        <h2><span class="num">06</span>AutoGL: tuning the GIN epsilon</h2>
+        <p class="prose"><code>tune_gin_eps_pso</code> in the <code>auto</code> package, re-exported from the root, searches <code>eps</code> over an interval by minimising the mean squared error against a target tensor, using particle swarm optimisation. The same package adds <code>AutoGraphFeat</code>, <code>GnnSpace</code>, <code>tune_gnn_tpe_asha</code>, <code>GraphEnsemble</code> and few-shot meta-learning.</p>
+        <pre data-lang="mbt"><code>test "guide autogl" {
+  let g = @moongl.GraphData::new(
+    3,
+    [0, 1],
+    [1, 2],
+    @moongl.Tensor::ones([3, 2]),
+  )
+  let w = @moongl.Tensor::ones([2, 2])
+  let target = @moongl.Tensor::ones([3, 2])
+  let result = @moongl.tune_gin_eps_pso(g, w, target, max_iter=3)
+  assert_true(result.best_eps >= -0.5 &amp;&amp; result.best_eps &lt;= 2.0)
+}</code></pre>
+      </section>
+
+      <section id="laws">
+        <h2><span class="num">07</span>Laws and conformance</h2>
+        <p class="prose">The <code>laws</code> package states the CSR, fan-out, cluster, batch, hyperedge and EGNN dimension invariants as MoonBit functions and proves them with <code>moon prove src/laws</code>. The PyTorch bridge in <code>scripts/verify_gl_ref.py</code> pins GCN, GraphSAGE and GIN outputs against PyTorch 2.11 with a maximum error below <code>1e-9</code>; <code>scatter_softmax</code> agrees with a dense masked softmax to <code>1e-12</code> and <code>EgnnConv</code> holds E(3) symmetry to <code>1e-10</code>.</p>
+        <p class="note">Run <code>moon prove src/laws</code> locally with z3 installed; CI runs the same proof and the native conformance tests in the conformance job.</p>
+      </section>
+
+      <section id="surface">
+        <h2><span class="num">08</span>The wider surface</h2>
+        <p class="prose">Beyond the core tour, <code>data</code> adds <code>HeteroGraphData</code>, <code>HypergraphData</code>, <code>TemporalGraph</code>, <code>GeomGraph</code> and padded <code>BatchGraph</code> batches, plus Laplacian positional encodings, random-walk structural encodings, relational datasets and link metrics.</p>
+        <p class="prose"><code>nn</code> widens from the four core convolutions to a full GNN zoo, including spectral, attention, PNA, hypergraph, relational, positional (GPS), 3D equivariant and temporal layers. The generated <a class="text-link" href="api.html">API reference</a> lists every signature across all seven packages.</p>
+      </section>
+
+      <section id="next">
+        <h2><span class="num">09</span>Where moongl stops</h2>
+        <p class="prose">General neural-network modules, losses and optimisers live in <code>moondl</code>; graph algorithms in <code>moongraph</code>; property-graph queries in <code>moonpgq</code>; distributed execution in <code>moondask</code>. moongl keeps to graph containers, sparse message passing, sampling and graph layers.</p>
+        <div class="next-row">
+          <a class="text-link" href="lab.html"><span>←</span> Open the lab</a>
+          <a class="text-link" href="api.html">API reference <span>→</span></a>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <footer>
+    <span>moonbitstack/moongl · Apache-2.0</span>
+    <span><a href="index.html">Overview</a> · <a href="lab.html">Lab</a> · <a href="api.html">API</a> · <a href="https://mooncakes.io/docs/moonbitstack/moongl">mooncakes</a></span>
+  </footer>
+</div>
+</body>
+</html>

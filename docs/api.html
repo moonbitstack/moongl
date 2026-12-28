@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>API reference — moongl</title>
+<meta name="description" content="Public API of moonbitstack/moongl: graph containers, message passing, samplers, GNN layers and proved laws.">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/page.css">
+<script>
+(function () {
+  var KEY = "moongl.theme", theme;
+  try { theme = localStorage.getItem(KEY); } catch (e) {}
+  if (theme !== "light" && theme !== "dark") {
+    theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  document.documentElement.dataset.theme = theme;
+})();
+</script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/api.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="index.html" aria-label="moongl home">
+      <svg viewBox="0 0 56 56" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+          <path d="M37.64 12.54 L24.29 14.67"/>
+          <path d="M22.53 21.29 L28.76 26.33"/>
+          <path d="M27.03 36.59 L15.01 40.92"/>
+        </g>
+        <g fill="none" stroke="currentColor" stroke-width="1.9">
+          <circle cx="16" cy="16" r="8.4"/>
+          <circle cx="37" cy="33" r="10.6"/>
+        </g>
+        <circle cx="41" cy="12" r="3.4" fill="currentColor"/>
+        <circle cx="12" cy="42" r="3.2" fill="currentColor"/>
+        <circle class="pulse" cx="41" cy="12" r="2.6" fill="currentColor">
+          <animateMotion dur="6s" repeatCount="indefinite" path="M41 12 L16 16 L37 33 L12 42"/>
+        </circle>
+      </svg>
+      <b>moongl</b>
+    </a>
+    <nav aria-label="Primary">
+      <a href="index.html">Overview</a>
+      <a href="guide.html">Guide</a>
+      <a href="lab.html">Lab</a>
+      <a class="on" href="api.html">API</a>
+      <a class="keep" href="https://github.com/moonbitstack/moongl">GitHub <span class="arrow">↗</span></a>
+      <button class="theme" type="button" data-theme-toggle aria-label="Switch to dark theme">Dark</button>
+    </nav>
+  </header>
+
+  <main class="api-page">
+    <div class="page-head">
+      <div class="eyebrow">04 — API reference</div>
+      <h1>Every public<em>signature.</em></h1>
+      <p class="lede prose">Generated from the module's <code>pkg.generated.mbti</code> files by <code>scripts/gen_api.py</code>; CI regenerates the page and fails on any diff.</p>
+    </div>
+    <div class="api-tools">
+      <input id="api-filter" type="search" placeholder="Filter by name or signature…" aria-label="Filter API entries" autocomplete="off">
+      <span id="api-count">243 entries</span>
+    </div>
+    <p class="api-empty" id="api-empty">No entries match this filter.</p>
+<section class="api-pkg" id="moongl" data-pkg="moonbitstack/moongl">
+  <div class="api-pkg-head">
+    <h2>moonbitstack/moongl</h2>
+    <p class="role">Umbrella package: re-exports the graph containers, message-passing trait, GNN layers, samplers and AutoGL helpers.</p>
+    <span class="count">72 entries</span>
+  </div>
+  <article class="api-item" id="moongl-batch-graph-collate" data-name="batch_graph_collate">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn batch_graph_collate() -&gt; @pipe.Collate[@data.GraphData, @data.BatchGraph]</pre>
+  </article>
+  <article class="api-item" id="moongl-cluster-gcn-partition" data-name="cluster_gcn_partition">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn cluster_gcn_partition(@data.GraphData, Int32) -&gt; Array[Array[Int32]]</pre>
+  </article>
+  <article class="api-item" id="moongl-complex-score" data-name="complex_score">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn complex_score(ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double]) -&gt; Double</pre>
+  </article>
+  <article class="api-item" id="moongl-distmult-score" data-name="distmult_score">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn distmult_score(ArrayView[Double], ArrayView[Double], ArrayView[Double]) -&gt; Double</pre>
+  </article>
+  <article class="api-item" id="moongl-from-pgq" data-name="from_pgq">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn from_pgq(&amp;@moonpgq.Graph, Array[String], label? : String, edge_labels? : Array[String]) -&gt; (@data.GraphData, Array[@moonpgq.Value]) raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="moongl-from-relational" data-name="from_relational">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn from_relational(@dataset.RelationalDataset, cutoff_time? : Int64) -&gt; @data.HeteroGraphData raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="moongl-global-add-pool" data-name="global_add_pool">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn global_add_pool(@spec.Tensor, @data.BatchGraph) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="moongl-global-max-pool" data-name="global_max_pool">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn global_max_pool(@spec.Tensor, @data.BatchGraph) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="moongl-global-mean-pool" data-name="global_mean_pool">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn global_mean_pool(@spec.Tensor, @data.BatchGraph) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="moongl-laplacian-pe" data-name="laplacian_pe">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn laplacian_pe(@data.GraphData, k? : Int32) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="moongl-link-hits-at-k" data-name="link_hits_at_k">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn link_hits_at_k(ArrayView[Int32], k? : Int32) -&gt; Double raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="moongl-link-mrr" data-name="link_mrr">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn link_mrr(Array[Array[Double]], Array[Array[Double]]) -&gt; Double raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="moongl-maml-gnn-adapt" data-name="maml_gnn_adapt">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn maml_gnn_adapt((@spec.Tensor) -&gt; @spec.Tensor raise @spec.Refused, @spec.Tensor, inner_lr? : Double, steps? : Int32) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="moongl-proto-gnn-logits" data-name="proto_gnn_logits">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn proto_gnn_logits(@spec.Tensor, @spec.Tensor) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="moongl-random-walk-se" data-name="random_walk_se">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn random_walk_se(@data.GraphData, steps? : Int32) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="moongl-rotate-score" data-name="rotate_score">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn rotate_score(ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double]) -&gt; Double</pre>
+  </article>
+  <article class="api-item" id="moongl-scatter-add" data-name="scatter_add">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn scatter_add(@spec.Tensor, Array[Int32], Int32) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="moongl-scatter-max" data-name="scatter_max">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn scatter_max(@spec.Tensor, Array[Int32], Int32) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="moongl-scatter-max-diff" data-name="scatter_max_diff">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn scatter_max_diff(@spec.Tensor, Array[Int32], Int32) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="moongl-scatter-mean" data-name="scatter_mean">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn scatter_mean(@spec.Tensor, Array[Int32], Int32) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="moongl-scatter-softmax" data-name="scatter_softmax">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn scatter_softmax(@spec.Tensor, Array[Int32], Int32) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="moongl-transe-score" data-name="transe_score">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn transe_score(ArrayView[Double], ArrayView[Double], ArrayView[Double]) -&gt; Double</pre>
+  </article>
+  <article class="api-item" id="moongl-tune-gin-eps-pso" data-name="tune_gin_eps_pso">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn tune_gin_eps_pso(@data.GraphData, @spec.Tensor, @spec.Tensor, eps_min? : Double, eps_max? : Double, n_particles? : Int32, max_iter? : Int32, seed? : UInt64) -&gt; @auto.AutoGlResult raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="moongl-tune-gnn-tpe-asha" data-name="tune_gnn_tpe_asha">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn tune_gnn_tpe_asha((Double, Double) -&gt; Double, space? : @auto.GnnSpace, n_trials? : Int32, seed? : UInt64) -&gt; (Double, Double, Double) raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="moongl-appnpconv" data-name="appnpconv">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type AppnpConv }</pre>
+  </article>
+  <article class="api-item" id="moongl-autoglresult" data-name="autoglresult">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @auto { type AutoGlResult }</pre>
+  </article>
+  <article class="api-item" id="moongl-autographfeat" data-name="autographfeat">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @auto { type AutoGraphFeat }</pre>
+  </article>
+  <article class="api-item" id="moongl-batchgraph" data-name="batchgraph">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @data { type BatchGraph }</pre>
+  </article>
+  <article class="api-item" id="moongl-chebconv" data-name="chebconv">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type ChebConv }</pre>
+  </article>
+  <article class="api-item" id="moongl-clustergcnsampler" data-name="clustergcnsampler">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @sample { type ClusterGcnSampler }</pre>
+  </article>
+  <article class="api-item" id="moongl-diffpool" data-name="diffpool">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type DiffPool }</pre>
+  </article>
+  <article class="api-item" id="moongl-edgeconv" data-name="edgeconv">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type EdgeConv }</pre>
+  </article>
+  <article class="api-item" id="moongl-egnnconv" data-name="egnnconv">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type EgnnConv }</pre>
+  </article>
+  <article class="api-item" id="moongl-gatconv" data-name="gatconv">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type GatConv }</pre>
+  </article>
+  <article class="api-item" id="moongl-gatv2conv" data-name="gatv2conv">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type GatV2Conv }</pre>
+  </article>
+  <article class="api-item" id="moongl-gcn2conv" data-name="gcn2conv">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type Gcn2Conv }</pre>
+  </article>
+  <article class="api-item" id="moongl-gcnconv" data-name="gcnconv">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type GcnConv }</pre>
+  </article>
+  <article class="api-item" id="moongl-geomgraph" data-name="geomgraph">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @data { type GeomGraph }</pre>
+  </article>
+  <article class="api-item" id="moongl-ginconv" data-name="ginconv">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type GinConv }</pre>
+  </article>
+  <article class="api-item" id="moongl-gineconv" data-name="gineconv">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type GineConv }</pre>
+  </article>
+  <article class="api-item" id="moongl-gnnexplainer" data-name="gnnexplainer">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type GnnExplainer }</pre>
+  </article>
+  <article class="api-item" id="moongl-gnnspace" data-name="gnnspace">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @auto { type GnnSpace }</pre>
+  </article>
+  <article class="api-item" id="moongl-gpslayer" data-name="gpslayer">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type GpsLayer }</pre>
+  </article>
+  <article class="api-item" id="moongl-graphdata" data-name="graphdata">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @data { type GraphData }</pre>
+  </article>
+  <article class="api-item" id="moongl-graphdataset" data-name="graphdataset">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @data { type GraphDataset }</pre>
+  </article>
+  <article class="api-item" id="moongl-graphensemble" data-name="graphensemble">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @auto { type GraphEnsemble }</pre>
+  </article>
+  <article class="api-item" id="moongl-graphepisode" data-name="graphepisode">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @sample { type GraphEpisode }</pre>
+  </article>
+  <article class="api-item" id="moongl-graphepisodicsampler" data-name="graphepisodicsampler">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @sample { type GraphEpisodicSampler }</pre>
+  </article>
+  <article class="api-item" id="moongl-graphlayer" data-name="graphlayer">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type GraphLayer }</pre>
+  </article>
+  <article class="api-item" id="moongl-graphsaintsampler" data-name="graphsaintsampler">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @sample { type GraphSaintSampler }</pre>
+  </article>
+  <article class="api-item" id="moongl-heterographdata" data-name="heterographdata">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @data { type HeteroGraphData }</pre>
+  </article>
+  <article class="api-item" id="moongl-hgtconv" data-name="hgtconv">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type HgtConv }</pre>
+  </article>
+  <article class="api-item" id="moongl-hypergraphconv" data-name="hypergraphconv">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type HypergraphConv }</pre>
+  </article>
+  <article class="api-item" id="moongl-hypergraphdata" data-name="hypergraphdata">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @data { type HypergraphData }</pre>
+  </article>
+  <article class="api-item" id="moongl-jkmode" data-name="jkmode">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type JkMode }</pre>
+  </article>
+  <article class="api-item" id="moongl-jumpingknowledge" data-name="jumpingknowledge">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type JumpingKnowledge }</pre>
+  </article>
+  <article class="api-item" id="moongl-negativeedgesampler" data-name="negativeedgesampler">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @sample { type NegativeEdgeSampler }</pre>
+  </article>
+  <article class="api-item" id="moongl-neighborsampler" data-name="neighborsampler">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @sample { type NeighborSampler }</pre>
+  </article>
+  <article class="api-item" id="moongl-painnlayer" data-name="painnlayer">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type PaiNnLayer }</pre>
+  </article>
+  <article class="api-item" id="moongl-pnaaggregator" data-name="pnaaggregator">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @mp { type PnaAggregator }</pre>
+  </article>
+  <article class="api-item" id="moongl-pnaconv" data-name="pnaconv">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type PnaConv }</pre>
+  </article>
+  <article class="api-item" id="moongl-poolresult" data-name="poolresult">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type PoolResult }</pre>
+  </article>
+  <article class="api-item" id="moongl-rgcnconv" data-name="rgcnconv">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type RgcnConv }</pre>
+  </article>
+  <article class="api-item" id="moongl-sagpool" data-name="sagpool">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type SagPool }</pre>
+  </article>
+  <article class="api-item" id="moongl-sageconv" data-name="sageconv">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type SageConv }</pre>
+  </article>
+  <article class="api-item" id="moongl-saintsubgraph" data-name="saintsubgraph">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @sample { type SaintSubgraph }</pre>
+  </article>
+  <article class="api-item" id="moongl-sgcconv" data-name="sgcconv">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type SgcConv }</pre>
+  </article>
+  <article class="api-item" id="moongl-temporalgraph" data-name="temporalgraph">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @data { type TemporalGraph }</pre>
+  </article>
+  <article class="api-item" id="moongl-tensor" data-name="tensor">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @spec { type Tensor }</pre>
+  </article>
+  <article class="api-item" id="moongl-tgnmemory" data-name="tgnmemory">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type TgnMemory }</pre>
+  </article>
+  <article class="api-item" id="moongl-topkpool" data-name="topkpool">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type TopKPool }</pre>
+  </article>
+  <article class="api-item" id="moongl-messagepassing" data-name="messagepassing">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @mp { trait MessagePassing }</pre>
+  </article>
+</section>
+<section class="api-pkg" id="data" data-pkg="moonbitstack/moongl/data">
+  <div class="api-pkg-head">
+    <h2>moonbitstack/moongl/data</h2>
+    <p class="role">Graph containers (CSR/COO, heterogeneous, hypergraph, temporal, geometric, padded batches), positional encodings, datasets and link metrics.</p>
+    <span class="count">39 entries</span>
+  </div>
+  <article class="api-item" id="data-ba-house-motif" data-name="ba_house_motif">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn ba_house_motif() -&gt; (GraphData, Array[Int32]) raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="data-batch-graph-collate" data-name="batch_graph_collate">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn batch_graph_collate() -&gt; @pipe.Collate[GraphData, BatchGraph]</pre>
+  </article>
+  <article class="api-item" id="data-from-pgq" data-name="from_pgq">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn from_pgq(&amp;@moonpgq.Graph, Array[String], label? : String, edge_labels? : Array[String]) -&gt; (GraphData, Array[@moonpgq.Value]) raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="data-from-relational" data-name="from_relational">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn from_relational(@dataset.RelationalDataset, cutoff_time? : Int64) -&gt; HeteroGraphData raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="data-laplacian-pe" data-name="laplacian_pe">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn laplacian_pe(GraphData, k? : Int32) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="data-link-hits-at-k" data-name="link_hits_at_k">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn link_hits_at_k(ArrayView[Int32], k? : Int32) -&gt; Double raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="data-link-mrr" data-name="link_mrr">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn link_mrr(Array[Array[Double]], Array[Array[Double]]) -&gt; Double raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="data-pad-graphs" data-name="pad_graphs">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn pad_graphs(ArrayView[GraphData], n_node~ : Int32, n_edge~ : Int32) -&gt; PaddedBatch raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="data-random-walk-se" data-name="random_walk_se">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn random_walk_se(GraphData, steps? : Int32) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="data-sbm-graph" data-name="sbm_graph">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn sbm_graph(Int32, n_blocks? : Int32, feat_dim? : Int32) -&gt; (GraphData, Array[Int32]) raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="data-unpad-preds" data-name="unpad_preds">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn unpad_preds(PaddedBatch, ArrayView[Double]) -&gt; Array[Double]</pre>
+  </article>
+  <article class="api-item" id="data-wl-hard-pair" data-name="wl_hard_pair">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn wl_hard_pair() -&gt; (GraphData, GraphData) raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="data-batchgraph" data-name="batchgraph">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct BatchGraph {
+  graph : GraphData
+  batch : Array[Int32]
+  ptr : Array[Int32]
+  num_graphs : Int32
+}</pre>
+  </article>
+  <article class="api-item" id="data-batchgraph-from-graphs" data-name="batchgraph::from_graphs">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn BatchGraph::from_graphs(Array[GraphData]) -&gt; Self raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="data-geomgraph" data-name="geomgraph">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct GeomGraph {
+  num_nodes : Int32
+  edge_src : Array[Int32]
+  edge_dst : Array[Int32]
+  x : @spec.Tensor
+  pos : @spec.Tensor
+}</pre>
+  </article>
+  <article class="api-item" id="data-geomgraph-edge-distances" data-name="geomgraph::edge_distances">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn GeomGraph::edge_distances(Self) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="data-geomgraph-edge-vectors" data-name="geomgraph::edge_vectors">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn GeomGraph::edge_vectors(Self) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="data-geomgraph-new" data-name="geomgraph::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn GeomGraph::new(Int32, Array[Int32], Array[Int32], @spec.Tensor, @spec.Tensor) -&gt; Self raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="data-graphdata" data-name="graphdata">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct GraphData {
+  num_nodes : Int32
+  edge_src : Array[Int32]
+  edge_dst : Array[Int32]
+  x : @spec.Tensor
+}</pre>
+  </article>
+  <article class="api-item" id="data-graphdata-new" data-name="graphdata::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn GraphData::new(Int32, Array[Int32], Array[Int32], @spec.Tensor) -&gt; Self raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="data-graphdata-symmetric-norm-adj" data-name="graphdata::symmetric_norm_adj">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn GraphData::symmetric_norm_adj(Self) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="data-graphdata-to-csr" data-name="graphdata::to_csr">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn GraphData::to_csr(Self) -&gt; (Array[Int32], Array[Int32])</pre>
+  </article>
+  <article class="api-item" id="data-graphdata-with-self-loops" data-name="graphdata::with_self_loops">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn GraphData::with_self_loops(Self) -&gt; Self</pre>
+  </article>
+  <article class="api-item" id="data-graphdataset" data-name="graphdataset">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct GraphDataset {
+  graphs : Array[GraphData]
+}</pre>
+  </article>
+  <article class="api-item" id="data-graphdataset-as-dataset" data-name="graphdataset::as_dataset">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn GraphDataset::as_dataset(Self) -&gt; @dataset.Dataset[GraphData] raise @col.Refused</pre>
+  </article>
+  <article class="api-item" id="data-graphdataset-length" data-name="graphdataset::length">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn GraphDataset::length(Self) -&gt; Int32</pre>
+  </article>
+  <article class="api-item" id="data-graphdataset-new" data-name="graphdataset::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn GraphDataset::new(Array[GraphData]) -&gt; Self</pre>
+  </article>
+  <article class="api-item" id="data-heterographdata" data-name="heterographdata">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct HeteroGraphData {
+  node_feats : Map[String, @spec.Tensor]
+  edge_types : Map[String, (Array[Int32], Array[Int32])]
+}</pre>
+  </article>
+  <article class="api-item" id="data-heterographdata-add-edge-type" data-name="heterographdata::add_edge_type">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn HeteroGraphData::add_edge_type(Self, String, String, String, Array[Int32], Array[Int32]) -&gt; Unit raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="data-heterographdata-add-node-type" data-name="heterographdata::add_node_type">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn HeteroGraphData::add_node_type(Self, String, @spec.Tensor) -&gt; Unit</pre>
+  </article>
+  <article class="api-item" id="data-heterographdata-edge-type-names" data-name="heterographdata::edge_type_names">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn HeteroGraphData::edge_type_names(Self) -&gt; Array[String]</pre>
+  </article>
+  <article class="api-item" id="data-heterographdata-new" data-name="heterographdata::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn HeteroGraphData::new() -&gt; Self</pre>
+  </article>
+  <article class="api-item" id="data-heterographdata-node-types" data-name="heterographdata::node_types">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn HeteroGraphData::node_types(Self) -&gt; Array[String]</pre>
+  </article>
+  <article class="api-item" id="data-hypergraphdata" data-name="hypergraphdata">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct HypergraphData {
+  num_nodes : Int32
+  num_hyperedges : Int32
+  incidence_node : Array[Int32]
+  incidence_edge : Array[Int32]
+  x : @spec.Tensor
+}</pre>
+  </article>
+  <article class="api-item" id="data-hypergraphdata-new" data-name="hypergraphdata::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn HypergraphData::new(Int32, Int32, Array[Int32], Array[Int32], @spec.Tensor) -&gt; Self raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="data-paddedbatch" data-name="paddedbatch">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct PaddedBatch {
+  graph : GraphData
+  node_mask : Array[Double]
+  edge_mask : Array[Double]
+  graph_ids : Array[Int32]
+  real_nodes : Int32
+  real_edges : Int32
+  n_graphs : Int32
+}</pre>
+  </article>
+  <article class="api-item" id="data-temporalgraph" data-name="temporalgraph">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct TemporalGraph {
+  num_nodes : Int32
+  src : Array[Int32]
+  dst : Array[Int32]
+  timestamps : Array[Int64]
+  edge_feat : @spec.Tensor?
+  x : @spec.Tensor
+}</pre>
+  </article>
+  <article class="api-item" id="data-temporalgraph-as-of" data-name="temporalgraph::as_of">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn TemporalGraph::as_of(Self, Int64) -&gt; Self raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="data-temporalgraph-new" data-name="temporalgraph::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn TemporalGraph::new(Int32, Array[Int32], Array[Int32], Array[Int64], @spec.Tensor, edge_feat? : @spec.Tensor) -&gt; Self raise @spec.Refused</pre>
+  </article>
+</section>
+<section class="api-pkg" id="mp" data-pkg="moonbitstack/moongl/mp">
+  <div class="api-pkg-head">
+    <h2>moonbitstack/moongl/mp</h2>
+    <p class="role">MessagePassing contract, differentiable scatter operators and PNA aggregation.</p>
+    <span class="count">9 entries</span>
+  </div>
+  <article class="api-item" id="mp-scatter-add" data-name="scatter_add">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn scatter_add(@spec.Tensor, Array[Int32], Int32) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="mp-scatter-max" data-name="scatter_max">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn scatter_max(@spec.Tensor, Array[Int32], Int32) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="mp-scatter-max-diff" data-name="scatter_max_diff">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn scatter_max_diff(@spec.Tensor, Array[Int32], Int32) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="mp-scatter-mean" data-name="scatter_mean">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn scatter_mean(@spec.Tensor, Array[Int32], Int32) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="mp-scatter-softmax" data-name="scatter_softmax">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn scatter_softmax(@spec.Tensor, Array[Int32], Int32) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="mp-pnaaggregator" data-name="pnaaggregator">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct PnaAggregator {
+  avg_deg_log : Double
+}</pre>
+  </article>
+  <article class="api-item" id="mp-pnaaggregator-aggregate" data-name="pnaaggregator::aggregate">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn PnaAggregator::aggregate(Self, @spec.Tensor, Array[Int32], Int32) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="mp-pnaaggregator-new" data-name="pnaaggregator::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn PnaAggregator::new(avg_deg_log? : Double) -&gt; Self</pre>
+  </article>
+  <article class="api-item" id="mp-messagepassing" data-name="messagepassing">
+    <span class="api-kind">trait</span>
+    <pre class="api-sig">pub(open) trait MessagePassing {
+  fn propagate(Self, @data.GraphData, @spec.Tensor) -&gt; @spec.Tensor raise @spec.Refused
+}</pre>
+  </article>
+</section>
+<section class="api-pkg" id="sample" data-pkg="moonbitstack/moongl/sample">
+  <div class="api-pkg-head">
+    <h2>moonbitstack/moongl/sample</h2>
+    <p class="role">Neighbour, ClusterGCN, GraphSAINT, negative-edge and episodic samplers.</p>
+    <span class="count">18 entries</span>
+  </div>
+  <article class="api-item" id="sample-cluster-gcn-partition" data-name="cluster_gcn_partition">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn cluster_gcn_partition(@data.GraphData, Int32) -&gt; Array[Array[Int32]]</pre>
+  </article>
+  <article class="api-item" id="sample-clustergcnsampler" data-name="clustergcnsampler">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct ClusterGcnSampler {
+  num_clusters : Int32
+}</pre>
+  </article>
+  <article class="api-item" id="sample-clustergcnsampler-new" data-name="clustergcnsampler::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn ClusterGcnSampler::new(num_clusters? : Int32) -&gt; Self</pre>
+  </article>
+  <article class="api-item" id="sample-clustergcnsampler-partition-subgraphs" data-name="clustergcnsampler::partition_subgraphs">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn ClusterGcnSampler::partition_subgraphs(Self, @data.GraphData) -&gt; Array[@data.GraphData] raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="sample-graphepisode" data-name="graphepisode">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct GraphEpisode {
+  support_nodes : Array[Int32]
+  support_labels : Array[Int32]
+  query_nodes : Array[Int32]
+  query_labels : Array[Int32]
+}</pre>
+  </article>
+  <article class="api-item" id="sample-graphepisodicsampler" data-name="graphepisodicsampler">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct GraphEpisodicSampler {
+  n_way : Int32
+  k_shot : Int32
+  q_query : Int32
+  seed : UInt64
+}</pre>
+  </article>
+  <article class="api-item" id="sample-graphepisodicsampler-new" data-name="graphepisodicsampler::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn GraphEpisodicSampler::new(n_way? : Int32, k_shot? : Int32, q_query? : Int32, seed? : UInt64) -&gt; Self</pre>
+  </article>
+  <article class="api-item" id="sample-graphepisodicsampler-sample" data-name="graphepisodicsampler::sample">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn GraphEpisodicSampler::sample(Self, Array[Int32]) -&gt; GraphEpisode</pre>
+  </article>
+  <article class="api-item" id="sample-graphsaintsampler" data-name="graphsaintsampler">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct GraphSaintSampler {
+  node_budget : Int32
+  walk_length : Int32
+  seed : UInt64
+}</pre>
+  </article>
+  <article class="api-item" id="sample-graphsaintsampler-new" data-name="graphsaintsampler::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn GraphSaintSampler::new(node_budget? : Int32, walk_length? : Int32, seed? : UInt64) -&gt; Self</pre>
+  </article>
+  <article class="api-item" id="sample-graphsaintsampler-sample" data-name="graphsaintsampler::sample">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn GraphSaintSampler::sample(Self, @data.GraphData) -&gt; SaintSubgraph raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="sample-negativeedgesampler" data-name="negativeedgesampler">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct NegativeEdgeSampler {
+  seed : UInt64
+}</pre>
+  </article>
+  <article class="api-item" id="sample-negativeedgesampler-new" data-name="negativeedgesampler::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn NegativeEdgeSampler::new(seed? : UInt64) -&gt; Self</pre>
+  </article>
+  <article class="api-item" id="sample-negativeedgesampler-sample" data-name="negativeedgesampler::sample">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn NegativeEdgeSampler::sample(Self, @data.GraphData, Int32) -&gt; (Array[Int32], Array[Int32])</pre>
+  </article>
+  <article class="api-item" id="sample-neighborsampler" data-name="neighborsampler">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct NeighborSampler {
+  fanout : Int32
+  seed : UInt64
+}</pre>
+  </article>
+  <article class="api-item" id="sample-neighborsampler-new" data-name="neighborsampler::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn NeighborSampler::new(fanout? : Int32, seed? : UInt64) -&gt; Self</pre>
+  </article>
+  <article class="api-item" id="sample-neighborsampler-sample" data-name="neighborsampler::sample">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn NeighborSampler::sample(Self, @data.GraphData, Array[Int32]) -&gt; (Array[Int32], Array[Int32])</pre>
+  </article>
+  <article class="api-item" id="sample-saintsubgraph" data-name="saintsubgraph">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct SaintSubgraph {
+  graph : @data.GraphData
+  node_ids : Array[Int32]
+  node_norm : Array[Double]
+  edge_norm : Array[Double]
+}</pre>
+  </article>
+</section>
+<section class="api-pkg" id="nn" data-pkg="moonbitstack/moongl/nn">
+  <div class="api-pkg-head">
+    <h2>moonbitstack/moongl/nn</h2>
+    <p class="role">The GNN layer zoo: GCN family, SAGE, GAT/GATv2, GIN/GINE, PNA, hypergraph, relational, HGT, GPS, 3D equivariant and pooling layers, KG scorers and GnnExplainer.</p>
+    <span class="count">81 entries</span>
+  </div>
+  <article class="api-item" id="nn-complex-score" data-name="complex_score">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn complex_score(ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double]) -&gt; Double</pre>
+  </article>
+  <article class="api-item" id="nn-dimenet-angle-cos" data-name="dimenet_angle_cos">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn dimenet_angle_cos(ArrayView[Double], ArrayView[Double]) -&gt; Double</pre>
+  </article>
+  <article class="api-item" id="nn-dimenet-angular-basis" data-name="dimenet_angular_basis">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn dimenet_angular_basis(Double, Double, cutoff? : Double) -&gt; Array[Double]</pre>
+  </article>
+  <article class="api-item" id="nn-distmult-score" data-name="distmult_score">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn distmult_score(ArrayView[Double], ArrayView[Double], ArrayView[Double]) -&gt; Double</pre>
+  </article>
+  <article class="api-item" id="nn-drnl-label" data-name="drnl_label">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn drnl_label(Int32, Int32) -&gt; Int32</pre>
+  </article>
+  <article class="api-item" id="nn-drnl-labeling" data-name="drnl_labeling">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn drnl_labeling(@data.GraphData, Int32, Int32) -&gt; Array[Int32]</pre>
+  </article>
+  <article class="api-item" id="nn-global-add-pool" data-name="global_add_pool">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn global_add_pool(@spec.Tensor, @data.BatchGraph) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-global-max-pool" data-name="global_max_pool">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn global_max_pool(@spec.Tensor, @data.BatchGraph) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-global-mean-pool" data-name="global_mean_pool">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn global_mean_pool(@spec.Tensor, @data.BatchGraph) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-pg-explainer-scores" data-name="pg_explainer_scores">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn pg_explainer_scores(@data.GraphData, @spec.Tensor) -&gt; Array[Double] raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-rotate-score" data-name="rotate_score">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn rotate_score(ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double]) -&gt; Double</pre>
+  </article>
+  <article class="api-item" id="nn-schnet-rbf" data-name="schnet_rbf">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn schnet_rbf(Double, ArrayView[Double], gamma? : Double) -&gt; Array[Double]</pre>
+  </article>
+  <article class="api-item" id="nn-set2set-pool" data-name="set2set_pool">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn set2set_pool(@spec.Tensor, steps? : Int32) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-to-hetero-aggr" data-name="to_hetero_aggr">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn to_hetero_aggr(Array[(String, @data.GraphData)], (@data.GraphData) -&gt; @spec.Tensor raise @spec.Refused) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-transe-score" data-name="transe_score">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn transe_score(ArrayView[Double], ArrayView[Double], ArrayView[Double]) -&gt; Double</pre>
+  </article>
+  <article class="api-item" id="nn-wl-subtree-kernel" data-name="wl_subtree_kernel">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn wl_subtree_kernel(@data.GraphData, @data.GraphData, iters? : Int32) -&gt; Double</pre>
+  </article>
+  <article class="api-item" id="nn-appnpconv" data-name="appnpconv">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct AppnpConv {
+  k : Int32
+  alpha : Double
+}</pre>
+  </article>
+  <article class="api-item" id="nn-appnpconv-new" data-name="appnpconv::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn AppnpConv::new(k? : Int32, alpha? : Double) -&gt; Self</pre>
+  </article>
+  <article class="api-item" id="nn-chebconv" data-name="chebconv">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct ChebConv {
+  k : Int32
+  lins : Array[@moonbitstack/moondl/nn.Linear]
+}</pre>
+  </article>
+  <article class="api-item" id="nn-chebconv-new" data-name="chebconv::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn ChebConv::new(Int32, Int32, k? : Int32, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-diffpool" data-name="diffpool">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct DiffPool {
+  assign_lin : @moonbitstack/moondl/nn.Linear
+}</pre>
+  </article>
+  <article class="api-item" id="nn-diffpool-forward" data-name="diffpool::forward">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn DiffPool::forward(Self, @data.GraphData, @spec.Tensor) -&gt; (@spec.Tensor, @spec.Tensor) raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-diffpool-new" data-name="diffpool::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn DiffPool::new(Int32, Int32, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-edgeconv" data-name="edgeconv">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct EdgeConv {
+  lin : @moonbitstack/moondl/nn.Linear
+}</pre>
+  </article>
+  <article class="api-item" id="nn-edgeconv-new" data-name="edgeconv::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn EdgeConv::new(Int32, Int32, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-egnnconv" data-name="egnnconv">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct EgnnConv {
+  edge_w : Double
+  coord_w : Double
+  node_lin : @moonbitstack/moondl/nn.Linear
+}</pre>
+  </article>
+  <article class="api-item" id="nn-egnnconv-forward" data-name="egnnconv::forward">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn EgnnConv::forward(Self, @data.GeomGraph) -&gt; (@spec.Tensor, @spec.Tensor) raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-egnnconv-new" data-name="egnnconv::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn EgnnConv::new(Int32, edge_w? : Double, coord_w? : Double, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-gatconv" data-name="gatconv">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct GatConv {
+  lin : @moonbitstack/moondl/nn.Linear
+}</pre>
+  </article>
+  <article class="api-item" id="nn-gatconv-new" data-name="gatconv::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn GatConv::new(Int32, Int32, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-gatv2conv" data-name="gatv2conv">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct GatV2Conv {
+  lin_src : @moonbitstack/moondl/nn.Linear
+  lin_dst : @moonbitstack/moondl/nn.Linear
+  attn : @spec.Tensor
+  negative_slope : Double
+}</pre>
+  </article>
+  <article class="api-item" id="nn-gatv2conv-new" data-name="gatv2conv::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn GatV2Conv::new(Int32, Int32, negative_slope? : Double, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-gcn2conv" data-name="gcn2conv">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct Gcn2Conv {
+  alpha : Double
+  beta : Double
+  lin : @moonbitstack/moondl/nn.Linear
+}</pre>
+  </article>
+  <article class="api-item" id="nn-gcn2conv-forward-with-h0" data-name="gcn2conv::forward_with_h0">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn Gcn2Conv::forward_with_h0(Self, @data.GraphData, @spec.Tensor, @spec.Tensor) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-gcn2conv-new" data-name="gcn2conv::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn Gcn2Conv::new(Int32, alpha? : Double, beta? : Double, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-gcnconv" data-name="gcnconv">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct GcnConv {
+  lin : @moonbitstack/moondl/nn.Linear
+  add_self_loops : Bool
+}</pre>
+  </article>
+  <article class="api-item" id="nn-gcnconv-from-weight" data-name="gcnconv::from_weight">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn GcnConv::from_weight(@spec.Tensor, add_self_loops? : Bool) -&gt; Self</pre>
+  </article>
+  <article class="api-item" id="nn-gcnconv-new" data-name="gcnconv::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn GcnConv::new(Int32, Int32, bias? : Bool, add_self_loops? : Bool, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-ginconv" data-name="ginconv">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct GinConv {
+  eps : Double
+  lin : @moonbitstack/moondl/nn.Linear
+}</pre>
+  </article>
+  <article class="api-item" id="nn-ginconv-from-weight" data-name="ginconv::from_weight">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn GinConv::from_weight(@spec.Tensor, eps? : Double) -&gt; Self</pre>
+  </article>
+  <article class="api-item" id="nn-gineconv" data-name="gineconv">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct GineConv {
+  eps : Double
+  lin : @moonbitstack/moondl/nn.Linear
+}</pre>
+  </article>
+  <article class="api-item" id="nn-gineconv-forward-edges" data-name="gineconv::forward_edges">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn GineConv::forward_edges(Self, @data.GraphData, @spec.Tensor, @spec.Tensor) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-gineconv-new" data-name="gineconv::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn GineConv::new(Int32, Int32, eps? : Double, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-gnnexplainer" data-name="gnnexplainer">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct GnnExplainer {
+  steps : Int32
+  lr : Double
+  size_reg : Double
+}</pre>
+  </article>
+  <article class="api-item" id="nn-gnnexplainer-explain-edges" data-name="gnnexplainer::explain_edges">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn GnnExplainer::explain_edges(Self, @data.GraphData, @spec.Tensor, @spec.Tensor) -&gt; Array[Double] raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-gnnexplainer-new" data-name="gnnexplainer::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn GnnExplainer::new(steps? : Int32, lr? : Double, size_reg? : Double) -&gt; Self</pre>
+  </article>
+  <article class="api-item" id="nn-gpslayer" data-name="gpslayer">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct GpsLayer {
+  local_gcn : GcnConv
+  q_lin : @moonbitstack/moondl/nn.Linear
+  k_lin : @moonbitstack/moondl/nn.Linear
+  v_lin : @moonbitstack/moondl/nn.Linear
+  dim : Int32
+}</pre>
+  </article>
+  <article class="api-item" id="nn-gpslayer-new" data-name="gpslayer::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn GpsLayer::new(Int32, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-graphlayer" data-name="graphlayer">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct GraphLayer[L] {
+  layer : L
+  graph : @data.GraphData
+  name : String
+}</pre>
+  </article>
+  <article class="api-item" id="nn-hgtconv" data-name="hgtconv">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct HgtConv {
+  q_lin : @moonbitstack/moondl/nn.Linear
+  k_lin : @moonbitstack/moondl/nn.Linear
+  v_lin : @moonbitstack/moondl/nn.Linear
+  out_dim : Int32
+}</pre>
+  </article>
+  <article class="api-item" id="nn-hgtconv-forward" data-name="hgtconv::forward">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn HgtConv::forward(Self, @data.HeteroGraphData) -&gt; Map[String, @spec.Tensor] raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-hgtconv-new" data-name="hgtconv::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn HgtConv::new(Int32, Int32, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-hypergraphconv" data-name="hypergraphconv">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct HypergraphConv {
+  lin : @moonbitstack/moondl/nn.Linear
+}</pre>
+  </article>
+  <article class="api-item" id="nn-hypergraphconv-forward" data-name="hypergraphconv::forward">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn HypergraphConv::forward(Self, @data.HypergraphData) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-hypergraphconv-new" data-name="hypergraphconv::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn HypergraphConv::new(Int32, Int32, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-jkmode" data-name="jkmode">
+    <span class="api-kind">enum</span>
+    <pre class="api-sig">pub(all) enum JkMode {
+  Concat
+  Max
+  Mean
+}</pre>
+  </article>
+  <article class="api-item" id="nn-jumpingknowledge" data-name="jumpingknowledge">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct JumpingKnowledge {
+  mode : JkMode
+}</pre>
+  </article>
+  <article class="api-item" id="nn-jumpingknowledge-aggregate" data-name="jumpingknowledge::aggregate">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn JumpingKnowledge::aggregate(Self, Array[@spec.Tensor]) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-jumpingknowledge-new" data-name="jumpingknowledge::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn JumpingKnowledge::new(mode? : JkMode) -&gt; Self</pre>
+  </article>
+  <article class="api-item" id="nn-painnlayer" data-name="painnlayer">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct PaiNnLayer {
+  scale : Double
+}</pre>
+  </article>
+  <article class="api-item" id="nn-painnlayer-forward" data-name="painnlayer::forward">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn PaiNnLayer::forward(Self, @data.GeomGraph, @spec.Tensor) -&gt; (@spec.Tensor, @spec.Tensor) raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-painnlayer-new" data-name="painnlayer::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn PaiNnLayer::new(scale? : Double) -&gt; Self</pre>
+  </article>
+  <article class="api-item" id="nn-pnaconv" data-name="pnaconv">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct PnaConv {
+  agg : @mp.PnaAggregator
+  lin : @moonbitstack/moondl/nn.Linear
+}</pre>
+  </article>
+  <article class="api-item" id="nn-pnaconv-new" data-name="pnaconv::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn PnaConv::new(Int32, Int32, avg_deg_log? : Double, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-poolresult" data-name="poolresult">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct PoolResult {
+  x : @spec.Tensor
+  keep_idx : Array[Int32]
+  scores : Array[Double]
+}</pre>
+  </article>
+  <article class="api-item" id="nn-rgcnconv" data-name="rgcnconv">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct RgcnConv {
+  self_lin : @moonbitstack/moondl/nn.Linear
+  rel_lins : Array[@moonbitstack/moondl/nn.Linear]
+}</pre>
+  </article>
+  <article class="api-item" id="nn-rgcnconv-forward" data-name="rgcnconv::forward">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn RgcnConv::forward(Self, @data.GraphData, Array[Int32], @spec.Tensor) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-rgcnconv-new" data-name="rgcnconv::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn RgcnConv::new(Int32, Int32, Int32, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-sagpool" data-name="sagpool">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct SagPool {
+  ratio : Double
+  score_gcn : GcnConv
+}</pre>
+  </article>
+  <article class="api-item" id="nn-sagpool-forward" data-name="sagpool::forward">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn SagPool::forward(Self, @data.GraphData, @spec.Tensor) -&gt; PoolResult raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-sagpool-new" data-name="sagpool::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn SagPool::new(Int32, ratio? : Double, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-sageconv" data-name="sageconv">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct SageConv {
+  lin_self : @moonbitstack/moondl/nn.Linear
+  lin_nbr : @moonbitstack/moondl/nn.Linear
+}</pre>
+  </article>
+  <article class="api-item" id="nn-sageconv-from-weights" data-name="sageconv::from_weights">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn SageConv::from_weights(@spec.Tensor, @spec.Tensor) -&gt; Self</pre>
+  </article>
+  <article class="api-item" id="nn-sgcconv" data-name="sgcconv">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct SgcConv {
+  k : Int32
+  lin : @moonbitstack/moondl/nn.Linear
+}</pre>
+  </article>
+  <article class="api-item" id="nn-sgcconv-new" data-name="sgcconv::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn SgcConv::new(Int32, Int32, k? : Int32, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-tgnmemory" data-name="tgnmemory">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct TgnMemory {
+  decay : Double
+}</pre>
+  </article>
+  <article class="api-item" id="nn-tgnmemory-new" data-name="tgnmemory::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn TgnMemory::new(decay? : Double) -&gt; Self</pre>
+  </article>
+  <article class="api-item" id="nn-tgnmemory-rollout" data-name="tgnmemory::rollout">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn TgnMemory::rollout(Self, @data.TemporalGraph) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-topkpool" data-name="topkpool">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct TopKPool {
+  ratio : Double
+  proj : @spec.Tensor
+}</pre>
+  </article>
+  <article class="api-item" id="nn-topkpool-forward" data-name="topkpool::forward">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn TopKPool::forward(Self, @spec.Tensor) -&gt; PoolResult raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-topkpool-new" data-name="topkpool::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn TopKPool::new(Int32, ratio? : Double) -&gt; Self raise @spec.Refused</pre>
+  </article>
+</section>
+<section class="api-pkg" id="auto" data-pkg="moonbitstack/moongl/auto">
+  <div class="api-pkg-head">
+    <h2>moonbitstack/moongl/auto</h2>
+    <p class="role">AutoGL helpers: feature selection, GIN epsilon PSO, TPE-ASHA tuning, ensemble and few-shot meta-learning.</p>
+    <span class="count">13 entries</span>
+  </div>
+  <article class="api-item" id="auto-maml-gnn-adapt" data-name="maml_gnn_adapt">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn maml_gnn_adapt((@spec.Tensor) -&gt; @spec.Tensor raise @spec.Refused, @spec.Tensor, inner_lr? : Double, steps? : Int32) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="auto-proto-gnn-logits" data-name="proto_gnn_logits">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn proto_gnn_logits(@spec.Tensor, @spec.Tensor) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="auto-tune-gin-eps-pso" data-name="tune_gin_eps_pso">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn tune_gin_eps_pso(@data.GraphData, @spec.Tensor, @spec.Tensor, eps_min? : Double, eps_max? : Double, n_particles? : Int32, max_iter? : Int32, seed? : UInt64) -&gt; AutoGlResult raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="auto-tune-gnn-tpe-asha" data-name="tune_gnn_tpe_asha">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn tune_gnn_tpe_asha((Double, Double) -&gt; Double, space? : GnnSpace, n_trials? : Int32, seed? : UInt64) -&gt; (Double, Double, Double) raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="auto-autoglresult" data-name="autoglresult">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub(all) struct AutoGlResult {
+  best_eps : Double
+  best_loss : Double
+}</pre>
+  </article>
+  <article class="api-item" id="auto-autographfeat" data-name="autographfeat">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct AutoGraphFeat {
+  rw_steps : Int32
+}</pre>
+  </article>
+  <article class="api-item" id="auto-autographfeat-new" data-name="autographfeat::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn AutoGraphFeat::new(rw_steps? : Int32) -&gt; Self</pre>
+  </article>
+  <article class="api-item" id="auto-autographfeat-transform" data-name="autographfeat::transform">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn AutoGraphFeat::transform(Self, @data.GraphData) -&gt; @data.GraphData raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="auto-gnnspace" data-name="gnnspace">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct GnnSpace {
+  eps_min : Double
+  eps_max : Double
+  alpha_min : Double
+  alpha_max : Double
+}</pre>
+  </article>
+  <article class="api-item" id="auto-gnnspace-new" data-name="gnnspace::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn GnnSpace::new(eps_min? : Double, eps_max? : Double, alpha_min? : Double, alpha_max? : Double) -&gt; Self</pre>
+  </article>
+  <article class="api-item" id="auto-graphensemble" data-name="graphensemble">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct GraphEnsemble {
+  weights : Array[Double]
+}</pre>
+  </article>
+  <article class="api-item" id="auto-graphensemble-combine" data-name="graphensemble::combine">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn GraphEnsemble::combine(Self, Array[@spec.Tensor]) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="auto-graphensemble-new" data-name="graphensemble::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn GraphEnsemble::new(Array[Double]) -&gt; Self</pre>
+  </article>
+</section>
+<section class="api-pkg" id="laws" data-pkg="moonbitstack/moongl/laws">
+  <div class="api-pkg-head">
+    <h2>moonbitstack/moongl/laws</h2>
+    <p class="role">CSR, self-loop, fan-out, cluster, batch, hyperedge and EGNN dimension invariants proved with `moon prove`.</p>
+    <span class="count">11 entries</span>
+  </div>
+  <article class="api-item" id="laws-batch-graph-edge-conservation" data-name="batch_graph_edge_conservation">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn batch_graph_edge_conservation(Int32, Int32) -&gt; Int32</pre>
+  </article>
+  <article class="api-item" id="laws-batch-graph-node-conservation" data-name="batch_graph_node_conservation">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn batch_graph_node_conservation(Int32, Int32) -&gt; Int32</pre>
+  </article>
+  <article class="api-item" id="laws-cluster-id-valid" data-name="cluster_id_valid">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn cluster_id_valid(Int32, Int32) -&gt; Int32</pre>
+  </article>
+  <article class="api-item" id="laws-csr-row-len" data-name="csr_row_len">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn csr_row_len(Int32, Int32) -&gt; Int32</pre>
+  </article>
+  <article class="api-item" id="laws-edge-count-with-self-loops" data-name="edge_count_with_self_loops">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn edge_count_with_self_loops(Int32, Int32) -&gt; Int32</pre>
+  </article>
+  <article class="api-item" id="laws-egnn-coord-dim-preserved" data-name="egnn_coord_dim_preserved">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn egnn_coord_dim_preserved(Int32) -&gt; Int32</pre>
+  </article>
+  <article class="api-item" id="laws-fanout-bounded" data-name="fanout_bounded">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn fanout_bounded(Int32, Int32) -&gt; Int32</pre>
+  </article>
+  <article class="api-item" id="laws-hyperedge-index-valid" data-name="hyperedge_index_valid">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn hyperedge_index_valid(Int32, Int32) -&gt; Int32</pre>
+  </article>
+  <article class="api-item" id="laws-law-padded-graph-quota-exact" data-name="law_padded_graph_quota_exact">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn law_padded_graph_quota_exact(Int32, Int32) -&gt; Int32</pre>
+  </article>
+  <article class="api-item" id="laws-law-temp-sampler-no-future" data-name="law_temp_sampler_no_future">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn law_temp_sampler_no_future(Int64, Int64) -&gt; Bool</pre>
+  </article>
+  <article class="api-item" id="laws-valid-edge-endpoint" data-name="valid_edge_endpoint">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn valid_edge_endpoint(Int32, Int32) -&gt; Int32</pre>
+  </article>
+</section>
+  </main>
+
+  <footer>
+    <span>moonbitstack/moongl · Apache-2.0</span>
+    <span><a href="index.html">Overview</a> · <a href="guide.html">Guide</a> · <a href="lab.html">Lab</a> · <a href="https://mooncakes.io/docs/moonbitstack/moongl">mooncakes</a></span>
+  </footer>
+</div>
+</body>
+</html>

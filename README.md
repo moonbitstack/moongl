@@ -1,5 +1,7 @@
 # moongl
 
+[Overview](https://moonbitstack.github.io/moongl/) · [Guide](https://moonbitstack.github.io/moongl/guide.html) · [Lab](https://moonbitstack.github.io/moongl/lab.html) · [API](https://moonbitstack.github.io/moongl/api.html) · [mooncakes](https://mooncakes.io/docs/moonbitstack/moongl)
+
 Graph Neural Network framework in MoonBit over `moondl` and `moonjax`: CSR/COO `GraphData`, `HeteroGraphData`, `HypergraphData`, `TemporalGraph`, `GeomGraph`, `BatchGraph` (`@moondata/pipe.Collate`), `from_pgq` & `from_relational` (`@moondata/dataset.RelationalDataset` with `cutoff_time`), `LaplacianPE`/`RandomWalkSE`, differentiable sparse `MessagePassing` (`scatter_add`/`scatter_mean`/`scatter_max`/`scatter_softmax`/`scatter_max_diff`/`PnaAggregator`), `NeighborSampler`/`GraphSaintSampler`/`ClusterGcnSampler`/`NegativeEdgeSampler`/`GraphEpisodicSampler`, full GNN zoo (`GCN`/`Cheb`/`SGC`/`APPNP`/`GCNII`/`SAGE`/`GAT`/`GATv2`/`GIN`/`GINE`/`EdgeConv`/`PNAConv`/`HypergraphConv`/`RGCN`/`HGT`/`GPS`/`EGNN`/`PaiNN`/`TGNMemory`), KG scorers (`TransE`/`RotatE`/`DistMult`/`ComplEx`), pooling (`global_*_pool`/`TopKPool`/`SagPool`/`DiffPool`), `GnnExplainer`, `GraphLayer` (`@moondl/module.Module`), and `auto` (`AutoGraphFeat`/`tune_gnn_tpe_asha`/`GraphEnsemble`/few-shot meta-learning).
 
 ## Architecture

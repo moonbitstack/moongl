@@ -1,0 +1,233 @@
+"""Generate docs/api.html from the package interfaces (`pkg.generated.mbti`).
+
+Usage: python scripts/gen_api.py
+"""
+
+from __future__ import annotations
+
+import html
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DOCS = ROOT / "docs"
+
+PACKAGES = [
+    ("moonbitstack/moongl", "", "moongl", "Umbrella package: re-exports the graph containers, message-passing trait, GNN layers, samplers and AutoGL helpers.", "src/pkg.generated.mbti"),
+    ("moonbitstack/moongl/data", "data", "data", "Graph containers (CSR/COO, heterogeneous, hypergraph, temporal, geometric, padded batches), positional encodings, datasets and link metrics.", "src/data/pkg.generated.mbti"),
+    ("moonbitstack/moongl/mp", "mp", "mp", "MessagePassing contract, differentiable scatter operators and PNA aggregation.", "src/mp/pkg.generated.mbti"),
+    ("moonbitstack/moongl/sample", "sample", "sample", "Neighbour, ClusterGCN, GraphSAINT, negative-edge and episodic samplers.", "src/sample/pkg.generated.mbti"),
+    ("moonbitstack/moongl/nn", "nn", "nn", "The GNN layer zoo: GCN family, SAGE, GAT/GATv2, GIN/GINE, PNA, hypergraph, relational, HGT, GPS, 3D equivariant and pooling layers, KG scorers and GnnExplainer.", "src/nn/pkg.generated.mbti"),
+    ("moonbitstack/moongl/auto", "auto", "auto", "AutoGL helpers: feature selection, GIN epsilon PSO, TPE-ASHA tuning, ensemble and few-shot meta-learning.", "src/auto/pkg.generated.mbti"),
+    ("moonbitstack/moongl/laws", "laws", "laws", "CSR, self-loop, fan-out, cluster, batch, hyperedge and EGNN dimension invariants proved with `moon prove`.", "src/laws/pkg.generated.mbti"),
+]
+
+
+def parse_mbti(text: str) -> list[dict]:
+    """Split an mbti file into public declarations.
+
+    Every entry has `kind`, `name` and the full signature text `sig`. Implementation
+    blocks (`pub impl`) are skipped; they are implied by the type sections.
+    """
+    lines = text.splitlines()
+    entries: list[dict] = []
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        stripped = line.strip()
+        if not stripped.startswith("pub"):
+            i += 1
+            continue
+        if stripped.startswith("pub impl"):
+            i += 1
+            continue
+        using = re.match(r"pub using @(\w+)\s+\{(.*)\}", stripped)
+        if using:
+            for item in using.group(2).split(","):
+                item = item.strip()
+                m = re.match(r"(type|trait)\s+(\w+)", item)
+                if m:
+                    entries.append({
+                        "kind": "using",
+                        "name": m.group(2),
+                        "sig": f"pub using @{using.group(1)} {{ {m.group(1)} {m.group(2)} }}",
+                    })
+            i += 1
+            continue
+        block = [line]
+        while True:
+            joined = "\n".join(block)
+            if joined.count("(") > joined.count(")") or joined.count("{") > joined.count("}"):
+                i += 1
+                if i >= len(lines):
+                    break
+                block.append(lines[i])
+            else:
+                break
+        joined = "\n".join(block).rstrip()
+        first = block[0].strip()
+        kind = name = None
+        m = re.match(r"pub(?:\([a-z]+\))?\s+fn\s+(?:\[[^\]]*\]\s+)?([\w:]+)", first)
+        if m:
+            kind, name = "fn", m.group(1)
+        if not name:
+            m = re.match(r"pub(?:\([a-z]+\))?\s+(struct|enum|suberror|trait)\s+(\w+)", first)
+            if m:
+                kind, name = m.group(1), m.group(2)
+        if not name:
+            m = re.match(r"pub\s+let\s+(\w+)", first)
+            if m:
+                kind, name = "let", m.group(1)
+        if not name:
+            m = re.match(r"pub\s+type(?:alias)?\s+(\w+)", first)
+            if m:
+                kind, name = "type", m.group(1)
+        if name:
+            entries.append({"kind": kind, "name": name, "sig": joined})
+        i += 1
+    return entries
+
+
+def anchor(pkg_id: str, name: str, used: set[str]) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-") or "entry"
+    base = f"{pkg_id}-{slug}"
+    candidate, n = base, 2
+    while candidate in used:
+        candidate = f"{base}-{n}"
+        n += 1
+    used.add(candidate)
+    return candidate
+
+
+def section(pkg: tuple, used: set[str]) -> tuple[str, int]:
+    pkg_path, _folder, pkg_id, role, mbti_rel = pkg
+    entries = parse_mbti((ROOT / mbti_rel).read_text(encoding="utf-8"))
+    out = [
+        f'<section class="api-pkg" id="{pkg_id}" data-pkg="{html.escape(pkg_path)}">',
+        '  <div class="api-pkg-head">',
+        f'    <h2>{html.escape(pkg_path)}</h2>',
+        f'    <p class="role">{html.escape(role)}</p>',
+        f'    <span class="count">{len(entries)} entries</span>',
+        "  </div>",
+    ]
+    for entry in entries:
+        key = entry["name"].lower()
+        ident = anchor(pkg_id, entry["name"], used)
+        out.extend([
+            f'  <article class="api-item" id="{ident}" data-name="{html.escape(key)}">',
+            f'    <span class="api-kind">{html.escape(entry["kind"])}</span>',
+            f'    <pre class="api-sig">{html.escape(entry["sig"])}</pre>',
+            "  </article>",
+        ])
+    out.append("</section>")
+    return "\n".join(out), len(entries)
+
+
+def build() -> tuple[str, int, int]:
+    sections = []
+    used: set[str] = set()
+    total = 0
+    for pkg in PACKAGES:
+        text, count = section(pkg, used)
+        sections.append(text)
+        total += count
+    body = "\n".join(sections)
+    page = TEMPLATE.replace("{{SECTIONS}}", body).replace("{{TOTAL}}", str(total))
+    return page, total, len(PACKAGES)
+
+
+HEAD = """<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>API reference — moongl</title>
+<meta name="description" content="Public API of moonbitstack/moongl: graph containers, message passing, samplers, GNN layers and proved laws.">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/page.css">
+<script>
+(function () {
+  var KEY = "moongl.theme", theme;
+  try { theme = localStorage.getItem(KEY); } catch (e) {}
+  if (theme !== "light" && theme !== "dark") {
+    theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  document.documentElement.dataset.theme = theme;
+})();
+</script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/api.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="index.html" aria-label="moongl home">
+      <svg viewBox="0 0 56 56" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+          <path d="M37.64 12.54 L24.29 14.67"/>
+          <path d="M22.53 21.29 L28.76 26.33"/>
+          <path d="M27.03 36.59 L15.01 40.92"/>
+        </g>
+        <g fill="none" stroke="currentColor" stroke-width="1.9">
+          <circle cx="16" cy="16" r="8.4"/>
+          <circle cx="37" cy="33" r="10.6"/>
+        </g>
+        <circle cx="41" cy="12" r="3.4" fill="currentColor"/>
+        <circle cx="12" cy="42" r="3.2" fill="currentColor"/>
+        <circle class="pulse" cx="41" cy="12" r="2.6" fill="currentColor">
+          <animateMotion dur="6s" repeatCount="indefinite" path="M41 12 L16 16 L37 33 L12 42"/>
+        </circle>
+      </svg>
+      <b>moongl</b>
+    </a>
+    <nav aria-label="Primary">
+      <a href="index.html">Overview</a>
+      <a href="guide.html">Guide</a>
+      <a href="lab.html">Lab</a>
+      <a class="on" href="api.html">API</a>
+      <a class="keep" href="https://github.com/moonbitstack/moongl">GitHub <span class="arrow">↗</span></a>
+      <button class="theme" type="button" data-theme-toggle aria-label="Switch to dark theme">Dark</button>
+    </nav>
+  </header>
+
+  <main class="api-page">
+    <div class="page-head">
+      <div class="eyebrow">04 — API reference</div>
+      <h1>Every public<em>signature.</em></h1>
+      <p class="lede prose">Generated from the module's <code>pkg.generated.mbti</code> files by <code>scripts/gen_api.py</code>; CI regenerates the page and fails on any diff.</p>
+    </div>
+    <div class="api-tools">
+      <input id="api-filter" type="search" placeholder="Filter by name or signature…" aria-label="Filter API entries" autocomplete="off">
+      <span id="api-count">{{TOTAL}} entries</span>
+    </div>
+    <p class="api-empty" id="api-empty">No entries match this filter.</p>
+"""
+
+FOOT = """  </main>
+
+  <footer>
+    <span>moonbitstack/moongl · Apache-2.0</span>
+    <span><a href="index.html">Overview</a> · <a href="guide.html">Guide</a> · <a href="lab.html">Lab</a> · <a href="https://mooncakes.io/docs/moonbitstack/moongl">mooncakes</a></span>
+  </footer>
+</div>
+</body>
+</html>
+"""
+
+TEMPLATE = HEAD + "{{SECTIONS}}\n" + FOOT
+
+
+def main() -> None:
+    page, total, packages = build()
+    out = DOCS / "api.html"
+    out.write_text(page, encoding="utf-8", newline="\n")
+    print(f"wrote docs/api.html: {total} entries across {packages} packages")
+
+
+if __name__ == "__main__":
+    main()

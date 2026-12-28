@@ -1,0 +1,262 @@
+/* moongl — shared tokens, type, chrome and controls for the Plain Page site.
+ *
+ * Two themes only: light (default :root) and dark (html[data-theme="dark"]).
+ * The initial theme follows prefers-color-scheme; the header button persists an
+ * explicit choice under localStorage key "moongl.theme". No other modes exist.
+ */
+
+:root {
+  color-scheme: light;
+  --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif: "Instrument Serif", Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --bg: #faf9f6;
+  --ink: #1b1b19;
+  --muted: #6f6e67;
+  --faint: #9e9c94;
+  --line: rgba(27, 27, 25, .13);
+  --line-soft: rgba(27, 27, 25, .07);
+  --code-bg: #f3f1ea;
+  --code-border: rgba(27, 27, 25, .09);
+  --thumb: rgba(27, 27, 25, .26);
+
+  --max: 1200px;
+  --gutter: 56px;
+  --radius: 6px;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e0f10;
+  --ink: #e9e8e3;
+  --muted: #8b8c8d;
+  --faint: #5d5f61;
+  --line: rgba(233, 232, 227, .16);
+  --line-soft: rgba(233, 232, 227, .08);
+  --code-bg: #151618;
+  --code-border: rgba(233, 232, 227, .09);
+  --thumb: rgba(233, 232, 227, .24);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  background: var(--bg);
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* The scrollbar colours are progressive enhancement; WebKit gets the overlay look. */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--thumb) transparent;
+  }
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; background: transparent; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--thumb);
+  border: 3px solid var(--bg);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-corner { background: transparent; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.6;
+  font-weight: 400;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection { background: var(--ink); color: var(--bg); }
+
+a { color: inherit; }
+code, pre { font-family: var(--mono); }
+
+:focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.wrap {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+/* ---------- header ---------- */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  height: 78px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--ink);
+  flex: none;
+}
+.brand svg { width: 33px; height: 33px; display: block; overflow: visible; }
+.brand b { font-weight: 500; font-size: 16.5px; letter-spacing: -.015em; }
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: 27px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+nav a,
+.theme {
+  color: var(--muted);
+  text-decoration: none;
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: .005em;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  transition: color .2s;
+}
+nav a:hover,
+.theme:hover { color: var(--ink); }
+nav a.on { color: var(--ink); }
+nav a .arrow { font-family: var(--mono); font-size: 11px; }
+.theme {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--faint);
+  border-bottom: 1px solid transparent;
+  padding-bottom: 2px;
+  min-width: 4.2em;
+  text-align: right;
+}
+.theme:hover { border-bottom-color: var(--line); }
+
+/* ---------- shared type ---------- */
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+h1 {
+  font-weight: 300;
+  letter-spacing: -.035em;
+  line-height: 1.04;
+}
+h1 em {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -.01em;
+}
+.prose {
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--muted);
+}
+.prose + .prose { margin-top: 14px; }
+.prose em { font-family: var(--serif); font-style: italic; font-size: 1.06em; color: var(--ink); }
+
+.text-link {
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 500;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: border-color .2s;
+}
+.text-link:hover { border-color: var(--ink); }
+.text-link span { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+/* ---------- code ---------- */
+pre {
+  font-size: 12px;
+  line-height: 1.85;
+  color: var(--ink);
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  overflow-x: auto;
+  tab-size: 2;
+  -webkit-user-select: text;
+  user-select: text;
+}
+pre code { font-size: inherit; }
+pre.shell { color: var(--muted); }
+p code,
+li code,
+td code,
+dd code {
+  font-size: .9em;
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 4px;
+  padding: 1px 5px;
+  color: var(--ink);
+}
+
+/* ---------- footer ---------- */
+footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 26px 0 38px;
+  border-top: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+footer a { color: var(--muted); text-decoration: none; }
+footer a:hover { color: var(--ink); }
+
+/* The mark's travelling message dot is decorative motion. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { animation: none !important; transition: none !important; }
+  .pulse { display: none; }
+}
+
+@media (max-width: 900px) {
+  :root { --gutter: 28px; }
+  nav { gap: 18px; }
+  nav a:not(.keep) { display: none; }
+  nav a.on { display: inline; }
+  nav a.keep { display: inline; }
+}
+
+@media (max-width: 560px) {
+  :root { --gutter: 22px; }
+  header { height: 68px; }
+  nav { gap: 14px; }
+  .theme { min-width: 0; }
+}

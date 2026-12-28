@@ -114,3 +114,29 @@ jobs:
           moon update
           moon test --target native
           moon prove src/laws
+
+  site:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: install moonbit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> $GITHUB_PATH
+
+      - name: fetch dependencies
+        run: moon update
+
+      - name: the API reference is up to date
+        run: |
+          python3 scripts/gen_api.py
+          git diff --exit-code docs/api.html
+
+      - name: the code in the docs compiles
+        run: python3 scripts/check_snippets.py
+
+      - name: the site keeps the house rules
+        run: python3 scripts/check_site.py
