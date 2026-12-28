@@ -1,3 +1,7 @@
+<p>
+  <img src="docs/assets/logo.svg" width="72" alt="moongl ring chain mark">
+</p>
+
 # moongl
 
 [Overview](https://moonbitstack.github.io/moongl/) · [Guide](https://moonbitstack.github.io/moongl/guide.html) · [Lab](https://moonbitstack.github.io/moongl/lab.html) · [API](https://moonbitstack.github.io/moongl/api.html) · [mooncakes](https://mooncakes.io/docs/moonbitstack/moongl)

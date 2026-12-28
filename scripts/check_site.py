@@ -79,6 +79,20 @@ def check_files_and_css():
     for rel in REQUIRED:
         if not (ROOT / rel).is_file():
             fail(f"missing required file: {rel}")
+    # The shipped marks are static: same geometry as the header mark, no pulse.
+    for rel, ink in (("docs/assets/logo.svg", "#1b1b19"), ("docs/assets/logo-light.svg", "#e9e8e3")):
+        if not (ROOT / rel).is_file():
+            continue
+        svg = read(rel)
+        if 'viewBox="0 0 56 56"' not in svg:
+            fail(f"{rel}: unexpected viewBox")
+        if ink not in svg:
+            fail(f"{rel}: missing ink colour {ink}")
+        for banned in ("<animate", "animateMotion", 'class="pulse"', "@keyframes"):
+            if banned in svg:
+                fail(f"{rel}: static mark must not animate ({banned})")
+        if svg.count("<circle") != 4:
+            fail(f"{rel}: static mark expects two rings and two dots")
     css_files = sorted((DOCS / "assets").glob("*.css"))
     css = "\n".join(strip_css_comments(p.read_text(encoding="utf-8")) for p in css_files)
     compact = css.replace(" ", "").replace("\n", "")
@@ -168,8 +182,16 @@ def check_page(path):
         fail(f"{rel}: no viewport meta")
     if 'name="color-scheme"' not in text:
         fail(f"{rel}: no color-scheme meta")
-    if 'rel="icon"' not in text or "assets/logo.svg" not in text:
-        fail(f"{rel}: favicon must point at assets/logo.svg")
+    if 'rel="icon"' not in text or "data:image/svg+xml," not in text:
+        fail(f"{rel}: favicon must be an inline SVG data URI")
+    elif "xmlns='http://www.w3.org/2000/svg'" not in text:
+        fail(f"{rel}: favicon data URI must carry xmlns in single quotes")
+    # The header mark animates its pulse; the pulse circle sits at (0, 0)
+    # because animateMotion adds the path on top of its own coordinates.
+    if 'class="pulse" cx="0" cy="0"' not in text:
+        fail(f"{rel}: header pulse must be positioned at (0, 0) for animateMotion")
+    if 'animateMotion dur="6s" repeatCount="indefinite" path="M41 12 L16 16 L37 33 L12 42"' not in text:
+        fail(f"{rel}: header pulse path missing")
     if "fonts.googleapis.com" not in text:
         fail(f"{rel}: Google Fonts link missing")
     if 'href="assets/base.css"' not in text:
@@ -356,6 +378,8 @@ def check_wiring():
     for bad in ("data-zh", "moongl.lang"):
         if bad in readme:
             fail(f"README.md: forbidden {bad!r}")
+    if 'src="docs/assets/logo.svg"' not in readme:
+        fail("README.md: static mark missing above the title")
     # The lab must consume the compiled engine, not hand-written message passing.
     lab_js = read("docs/assets/lab.js")
     if 'from "./engine-client.js"' not in lab_js:
