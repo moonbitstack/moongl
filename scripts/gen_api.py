@@ -1,4 +1,5 @@
-"""Generate docs/api.html from the package interfaces (`pkg.generated.mbti`).
+"""Generate docs/api.html from the package interfaces (`pkg.generated.mbti`),
+the `///` doc comments in the sources, and stamp the docs version into pages.
 
 Usage: python scripts/gen_api.py
 """
@@ -88,6 +89,81 @@ def parse_mbti(text: str) -> list[dict]:
     return entries
 
 
+DECL_RE = re.compile(
+    r"^pub(?:\([a-z]+\))?\s+(?:fn\s+(?:\[[^\]]*\]\s+)?([\w:]+)|"
+    r"(?:struct|enum|suberror|trait)\s+(\w+)|let\s+(\w+)|type(?:alias)?\s+(\w+))"
+)
+
+
+def source_files(folder: str) -> list[Path]:
+    base = ROOT / "src" / folder if folder else ROOT / "src"
+    return sorted(
+        p for p in base.glob("*.mbt")
+        if not p.name.endswith("_test.mbt") and not p.name.endswith("_wbtest.mbt")
+    )
+
+
+def docs_for(folder: str) -> dict[str, str]:
+    """`///` doc comments in a package's sources, keyed by declaration name."""
+    docs: dict[str, str] = {}
+    for path in source_files(folder):
+        pending: list[str] = []
+        for raw in path.read_text(encoding="utf-8").splitlines():
+            line = raw.strip()
+            if line.startswith("///"):
+                text = line[3:].strip()
+                if text == "|":
+                    pending = []
+                elif text:
+                    pending.append(text)
+                continue
+            if pending:
+                m = DECL_RE.match(line)
+                if m:
+                    name = next(g for g in m.groups() if g)
+                    docs.setdefault(name, " ".join(pending))
+                pending = []
+    return docs
+
+
+def global_docs() -> dict[str, str]:
+    """Docs merged across packages so re-exports keep their description."""
+    merged: dict[str, str] = {}
+    for pkg in PACKAGES:
+        for name, text in docs_for(pkg[1]).items():
+            merged.setdefault(name, text)
+    return merged
+
+
+def format_doc(text: str) -> str:
+    escaped = html.escape(text)
+    return re.sub(r"`([^`]+)`", r"<code>\1</code>", escaped)
+
+
+def read_version() -> str:
+    text = (ROOT / "moon.mod").read_text(encoding="utf-8")
+    m = re.search(r'^version\s*=\s*"([^"]+)"', text, re.M)
+    if not m:
+        raise SystemExit("gen_api: version missing from moon.mod")
+    return m.group(1)
+
+
+def stamp_pages(version: str) -> int:
+    """Write the module version into the hand-written pages that show it."""
+    changed = 0
+    for rel in ("docs/index.html", "docs/guide.html"):
+        path = ROOT / rel
+        if not path.exists():
+            continue
+        before = path.read_text(encoding="utf-8")
+        after = re.sub(r"(Release<b[^>]*>)[^<]*(</b>)", rf"\g<1>{version}\g<2>", before)
+        after = re.sub(r"moon add moonbitstack/moongl@[\w.\-]+", f"moon add moonbitstack/moongl@{version}", after)
+        if after != before:
+            path.write_text(after, encoding="utf-8", newline="\n")
+            changed += 1
+    return changed
+
+
 def anchor(pkg_id: str, name: str, used: set[str]) -> str:
     slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-") or "entry"
     base = f"{pkg_id}-{slug}"
@@ -99,9 +175,10 @@ def anchor(pkg_id: str, name: str, used: set[str]) -> str:
     return candidate
 
 
-def section(pkg: tuple, used: set[str]) -> tuple[str, int]:
-    pkg_path, _folder, pkg_id, role, mbti_rel = pkg
+def section(pkg: tuple, used: set[str], all_docs: dict[str, str]) -> tuple[str, int, int]:
+    pkg_path, folder, pkg_id, role, mbti_rel = pkg
     entries = parse_mbti((ROOT / mbti_rel).read_text(encoding="utf-8"))
+    local_docs = docs_for(folder)
     out = [
         f'<section class="api-pkg" id="{pkg_id}" data-pkg="{html.escape(pkg_path)}">',
         '  <div class="api-pkg-head">',
@@ -110,30 +187,37 @@ def section(pkg: tuple, used: set[str]) -> tuple[str, int]:
         f'    <span class="count">{len(entries)} entries</span>',
         "  </div>",
     ]
+    documented = 0
     for entry in entries:
         key = entry["name"].lower()
         ident = anchor(pkg_id, entry["name"], used)
+        doc = local_docs.get(entry["name"]) or all_docs.get(entry["name"])
         out.extend([
             f'  <article class="api-item" id="{ident}" data-name="{html.escape(key)}">',
             f'    <span class="api-kind">{html.escape(entry["kind"])}</span>',
             f'    <pre class="api-sig">{html.escape(entry["sig"])}</pre>',
-            "  </article>",
         ])
+        if doc:
+            documented += 1
+            out.append(f'    <p class="api-doc">{format_doc(doc)}</p>')
+        out.append("  </article>")
     out.append("</section>")
-    return "\n".join(out), len(entries)
+    return "\n".join(out), len(entries), documented
 
 
-def build() -> tuple[str, int, int]:
+def build() -> tuple[str, int, int, int]:
     sections = []
     used: set[str] = set()
-    total = 0
+    all_docs = global_docs()
+    total = documented = 0
     for pkg in PACKAGES:
-        text, count = section(pkg, used)
+        text, count, have = section(pkg, used, all_docs)
         sections.append(text)
         total += count
+        documented += have
     body = "\n".join(sections)
     page = TEMPLATE.replace("{{SECTIONS}}", body).replace("{{TOTAL}}", str(total))
-    return page, total, len(PACKAGES)
+    return page, total, len(PACKAGES), documented
 
 
 HEAD = """<!DOCTYPE html>
@@ -153,17 +237,23 @@ HEAD = """<!DOCTYPE html>
 <script>
 (function () {
   var KEY = "moongl.theme", theme;
-  try { theme = localStorage.getItem(KEY); } catch (e) {}
+  try {
+    var nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+    if (nav && nav.type === "reload") sessionStorage.removeItem(KEY);
+    theme = sessionStorage.getItem(KEY);
+  } catch (e) {}
   if (theme !== "light" && theme !== "dark") {
     theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   }
   document.documentElement.dataset.theme = theme;
+  document.documentElement.classList.add("at-top");
 })();
 </script>
 <script defer src="assets/site.js"></script>
 <script defer src="assets/api.js"></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <div class="wrap">
   <header>
     <a class="brand" href="index.html" aria-label="moongl home">
@@ -189,13 +279,13 @@ HEAD = """<!DOCTYPE html>
       <a href="index.html">Overview</a>
       <a href="guide.html">Guide</a>
       <a href="lab.html">Lab</a>
-      <a class="on" href="api.html">API</a>
-      <a class="keep" href="https://github.com/moonbitstack/moongl">GitHub <span class="arrow">↗</span></a>
-      <button class="theme" type="button" data-theme-toggle aria-label="Switch to dark theme">Dark</button>
+      <a class="on" href="api.html" aria-current="page">API</a>
+      <a href="https://github.com/moonbitstack/moongl" rel="noopener">GitHub <span class="arrow">↗</span></a>
     </nav>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch to dark theme">Dark</button>
   </header>
 
-  <main class="api-page">
+  <main id="main" class="api-page">
     <div class="page-head">
       <div class="eyebrow">04 — API reference</div>
       <h1>Every public<em>signature.</em></h1>
@@ -212,7 +302,7 @@ FOOT = """  </main>
 
   <footer>
     <span>moonbitstack/moongl · Apache-2.0</span>
-    <span><a href="index.html">Overview</a> · <a href="guide.html">Guide</a> · <a href="lab.html">Lab</a> · <a href="https://mooncakes.io/docs/moonbitstack/moongl">mooncakes</a></span>
+    <span><a href="index.html">Overview</a> · <a href="guide.html">Guide</a> · <a href="lab.html">Lab</a> · <a href="https://mooncakes.io/docs/moonbitstack/moongl">mooncakes</a> · <a href="https://github.com/moonbitstack/moongl" rel="noopener">GitHub</a></span>
   </footer>
 </div>
 </body>
@@ -223,10 +313,15 @@ TEMPLATE = HEAD + "{{SECTIONS}}\n" + FOOT
 
 
 def main() -> None:
-    page, total, packages = build()
+    page, total, packages, documented = build()
     out = DOCS / "api.html"
     out.write_text(page, encoding="utf-8", newline="\n")
-    print(f"wrote docs/api.html: {total} entries across {packages} packages")
+    version = read_version()
+    stamped = stamp_pages(version)
+    print(
+        f"wrote docs/api.html: {total} entries across {packages} packages, "
+        f"{documented} documented; stamped {version} into {stamped} page(s)"
+    )
 
 
 if __name__ == "__main__":

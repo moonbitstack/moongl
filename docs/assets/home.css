@@ -6,7 +6,7 @@
 
 .hero-grid {
   display: grid;
-  grid-template-columns: 1.25fr .72fr;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, .72fr);
   gap: 64px;
   align-items: end;
 }
@@ -25,7 +25,7 @@
 
 .facts {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
   border-top: 1px solid var(--line);
   margin-top: 72px;
@@ -77,7 +77,7 @@
 
 .pkg-row {
   display: grid;
-  grid-template-columns: 290px 1fr;
+  grid-template-columns: 290px minmax(0, 1fr);
   gap: 40px;
   padding: 17px 0;
   border-bottom: 1px solid var(--line-soft);
@@ -98,7 +98,7 @@
 /* ---------- quick start ---------- */
 .split {
   display: grid;
-  grid-template-columns: 1fr 1.12fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
   gap: 56px;
   align-items: start;
 }
@@ -130,6 +130,7 @@
   border-bottom: 1px solid var(--line-soft);
   color: var(--muted);
   vertical-align: baseline;
+  overflow-wrap: anywhere;
 }
 .matrix td:first-child { color: var(--ink); }
 .matrix td:last-child { font-family: var(--mono); font-size: 11.5px; }
@@ -137,7 +138,7 @@
 /* ---------- explore ---------- */
 .explore {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 44px;
 }
 .card-link {
@@ -173,17 +174,17 @@
 
 @media (max-width: 940px) {
   .hero { padding: 76px 0 64px; }
-  .hero-grid { grid-template-columns: 1fr; gap: 32px; }
+  .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .facts { margin-top: 52px; }
-  .split { grid-template-columns: 1fr; gap: 32px; }
-  .pkg-row { grid-template-columns: 220px 1fr; gap: 24px; }
-  .explore { grid-template-columns: 1fr; gap: 32px; }
+  .split { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .pkg-row { grid-template-columns: 220px minmax(0, 1fr); gap: 24px; }
+  .explore { grid-template-columns: minmax(0, 1fr); gap: 32px; }
 }
 
 @media (max-width: 600px) {
   .hero { padding: 58px 0 52px; }
-  .facts { grid-template-columns: 1fr; gap: 15px; }
-  .pkg-row { grid-template-columns: 1fr; gap: 6px; }
+  .facts { grid-template-columns: minmax(0, 1fr); gap: 15px; }
+  .pkg-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .section { padding: 40px 0 68px; }
   .matrix th:nth-child(2),
   .matrix td:nth-child(2) { display: none; }

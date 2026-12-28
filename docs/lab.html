@@ -15,17 +15,23 @@
 <script>
 (function () {
   var KEY = "moongl.theme", theme;
-  try { theme = localStorage.getItem(KEY); } catch (e) {}
+  try {
+    var nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+    if (nav && nav.type === "reload") sessionStorage.removeItem(KEY);
+    theme = sessionStorage.getItem(KEY);
+  } catch (e) {}
   if (theme !== "light" && theme !== "dark") {
     theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   }
   document.documentElement.dataset.theme = theme;
+  document.documentElement.classList.add("at-top");
 })();
 </script>
 <script defer src="assets/site.js"></script>
-<script defer src="assets/lab.js"></script>
+<script type="module" src="assets/lab.js"></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <div class="wrap">
   <header>
     <a class="brand" href="index.html" aria-label="moongl home">
@@ -50,26 +56,26 @@
     <nav aria-label="Primary">
       <a href="index.html">Overview</a>
       <a href="guide.html">Guide</a>
-      <a class="on" href="lab.html">Lab</a>
+      <a class="on" href="lab.html" aria-current="page">Lab</a>
       <a href="api.html">API</a>
-      <a class="keep" href="https://github.com/moonbitstack/moongl">GitHub <span class="arrow">↗</span></a>
-      <button class="theme" type="button" data-theme-toggle aria-label="Switch to dark theme">Dark</button>
+      <a href="https://github.com/moonbitstack/moongl" rel="noopener">GitHub <span class="arrow">↗</span></a>
     </nav>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch to dark theme">Dark</button>
   </header>
 
-  <main>
+  <main id="main">
     <div class="page-head">
       <div class="eyebrow">03 — Lab</div>
       <h1>Watch a message<em>cross the graph.</em></h1>
-      <p class="lede prose">Ten nodes, sixteen edges, one scalar feature per node. Each node's fill opacity and radius encode its feature value; a step gathers the neighbours listed in the current CSR row and writes the aggregated value back.</p>
+      <p class="lede prose">Ten nodes, a COO edge list and one scalar feature per node. Click a node to select it, drag the feature slider or toggle a COO edge, then press Step to run one hop of sparse message passing — computed by the compiled MoonBit library, painted here.</p>
     </div>
 
     <section class="lab" id="lab" aria-label="Sparse message passing lab">
       <div class="lab-head">
         <div class="lab-title">Lab — sparse message passing</div>
         <div class="modes" role="group" aria-label="Aggregation mode">
-          <button class="mode" type="button" data-mode="gcn" aria-pressed="true">GCN · mean</button>
-          <button class="mode" type="button" data-mode="gat" aria-pressed="false">GAT · attention</button>
+          <button class="mode" type="button" data-mode="0" aria-pressed="true">GCN · mean</button>
+          <button class="mode" type="button" data-mode="1" aria-pressed="false">GAT · attention</button>
         </div>
       </div>
       <div class="lab-body">
@@ -82,10 +88,30 @@
         </div>
         <aside class="side">
           <div class="side-block">
+            <h4>Selected node</h4>
+            <div class="ledger">
+              <span class="k">node</span><span id="selNode">00</span>
+              <span class="k" style="margin-left:14px">h</span><span id="selValue">0.250</span>
+            </div>
+            <label class="field" for="feat">
+              <span class="field-label">edit feature</span>
+              <input id="feat" type="range" min="0" max="1" step="0.01" value="0.25" disabled>
+            </label>
+          </div>
+          <div class="side-block">
+            <h4>COO edge editor</h4>
+            <div class="edge-editor">
+              <select id="edge-a" aria-label="Edge source node"></select>
+              <span class="edge-dash">—</span>
+              <select id="edge-b" aria-label="Edge target node"></select>
+              <button class="ctl" id="btnEdge" type="button" disabled>Toggle</button>
+            </div>
+          </div>
+          <div class="side-block">
             <h4>CSR adjacency</h4>
             <div class="ledger">
               <span class="k">row_ptr</span>[<span id="rowptr"></span>]<span class="colslice" id="colslice">col_idx[ · : · ] = [ ]</span>
-              <span class="note" id="note">Click a node or press Step to propagate.</span>
+              <span class="note" id="note">Click a node, then press Step to propagate into it.</span>
             </div>
           </div>
           <div class="side-block">
@@ -102,13 +128,13 @@
           </div>
         </aside>
       </div>
-      <p class="lab-note">With <strong>GCN · mean</strong> every source in <code>N(v) ∪ {v}</code> gets the same weight. With <strong>GAT · attention</strong> sources are weighted by a softmax over their features, so edges thicken and thin as attention shifts. Nothing here is a recording: the same graph and update rule run in the browser every time you reload.</p>
+      <p class="lab-note">With <strong>GCN · mean</strong> every source in <code>N(v) ∪ {v}</code> gets the same weight. With <strong>GAT · attention</strong> sources are weighted by <code>scatter_softmax</code> over their features, so edges thicken and thin as attention shifts. Node radius and ink opacity encode the feature, and the CSR ledger above follows the selected node. Every number comes from the MoonBit engine compiled to <code>docs/engine/moongl.js</code>; the script here only paints it.</p>
     </section>
   </main>
 
   <footer>
     <span>moonbitstack/moongl · Apache-2.0</span>
-    <span><a href="index.html">Overview</a> · <a href="guide.html">Guide</a> · <a href="api.html">API</a> · <a href="https://mooncakes.io/docs/moonbitstack/moongl">mooncakes</a></span>
+    <span><a href="index.html">Overview</a> · <a href="guide.html">Guide</a> · <a href="api.html">API</a> · <a href="https://mooncakes.io/docs/moonbitstack/moongl">mooncakes</a> · <a href="https://github.com/moonbitstack/moongl" rel="noopener">GitHub</a></span>
   </footer>
 </div>
 </body>

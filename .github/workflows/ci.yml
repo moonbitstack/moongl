@@ -130,10 +130,16 @@ jobs:
       - name: fetch dependencies
         run: moon update
 
-      - name: the API reference is up to date
+      - name: build the engine for the lab
+        run: |
+          moon build --target js --release src/examples/browser
+          mkdir -p docs/engine
+          cp _build/js/release/build/examples/browser/browser.js docs/engine/moongl.js
+
+      - name: the API reference and stamped pages are up to date
         run: |
           python3 scripts/gen_api.py
-          git diff --exit-code docs/api.html
+          git diff --exit-code docs/
 
       - name: the code in the docs compiles
         run: python3 scripts/check_snippets.py

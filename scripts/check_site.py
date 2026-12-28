@@ -1,8 +1,10 @@
 """Check the documentation site against the house rules.
 
-Covers the required files, the two-state theme (light/dark, system default),
-English-only pages, the minimal visual system (no gradients or shadows),
-overlay scrollbars, generated API coverage, workflow wiring and README links.
+Covers required files, the two-state theme (light/dark, system default, session
+choice via sessionStorage), English-only pages, the Plain Page restraints (no
+gradients or shadows, no single-sided border with a radius), custom scrollbars
+and the copy guard, generated API coverage and doc comments, doc version
+stamps, the compiled lab engine wiring and README links.
 
 Usage: python scripts/check_site.py   (exit 0 when everything holds)
 """
@@ -13,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-from gen_api import PACKAGES, parse_mbti
+from gen_api import PACKAGES, docs_for, global_docs, parse_mbti, read_version
 
 DOCS = ROOT / "docs"
 PAGES = [DOCS / "index.html", DOCS / "guide.html", DOCS / "lab.html", DOCS / "api.html"]
@@ -28,8 +30,12 @@ REQUIRED = [
     "docs/assets/site.js",
     "docs/assets/lab.js",
     "docs/assets/api.js",
+    "docs/assets/engine-client.js",
+    "docs/assets/engine-worker.js",
     "docs/assets/logo.svg",
     "docs/assets/logo-light.svg",
+    "src/examples/browser/main.mbt",
+    "src/examples/browser/moon.pkg",
     "scripts/gen_api.py",
     "scripts/check_snippets.py",
     "scripts/check_site.py",
@@ -51,7 +57,7 @@ def strip_css_comments(css):
 
 
 def remove_supports(css, at_rule):
-    """Remove every top-level @supports block whose prelude mentions at_rule."""
+    """Remove every @supports block whose prelude mentions at_rule."""
     out, pos = [], 0
     for m in re.finditer(r"@supports\s+([^{]+)\{", css):
         if at_rule not in m.group(1):
@@ -75,19 +81,20 @@ def check_files_and_css():
             fail(f"missing required file: {rel}")
     css_files = sorted((DOCS / "assets").glob("*.css"))
     css = "\n".join(strip_css_comments(p.read_text(encoding="utf-8")) for p in css_files)
+    compact = css.replace(" ", "").replace("\n", "")
     # Two themes only, both defined through tokens.
-    if ':root' not in css or 'html[data-theme="dark"]' not in css:
-        fail("CSS: expected :root (light) and html[data-theme=\"dark\"] token blocks")
+    if ":root" not in css or 'html[data-theme="dark"]' not in css:
+        fail('CSS: expected :root (light) and html[data-theme="dark"] token blocks')
     if css.count("--bg:") < 2 or css.count("--ink:") < 2:
         fail("CSS: both themes must define --bg and --ink")
-    # Scrollbar: custom webkit rules, standard properties only as fallback.
-    if "::-webkit-scrollbar" not in css:
-        fail("CSS: no custom webkit scrollbar rules")
+    # Scrollbars: custom on every scroller, standard properties only as fallback.
+    if "::-webkit-scrollbar" not in css or "html.at-top" not in css:
+        fail("CSS: missing custom webkit scrollbar rules (html.at-top thumb state)")
     outside = remove_supports(css, "not selector(::-webkit-scrollbar)")
     for prop in ("scrollbar-width", "scrollbar-color"):
         if re.search(rf"\b{prop}\s*:", outside):
             fail(f"CSS: {prop} is set outside @supports not selector(::-webkit-scrollbar)")
-    # Plain Page restraint: no gradients, no shadows, no filters.
+    # Plain Page restraint: no gradients, shadows or filters.
     for pattern, label in (
         (r"(?:linear|radial|conic)-gradient\s*\(", "a gradient"),
         (r"box-shadow\s*:", "a box-shadow"),
@@ -95,37 +102,56 @@ def check_files_and_css():
     ):
         if re.search(pattern, css):
             fail(f"CSS: the Plain Page system forbids {label}")
-    # Motion can be disabled.
-    if "prefers-reduced-motion" not in css:
-        fail("CSS: prefers-reduced-motion guard missing")
-    if "user-select:text" not in css.replace(" ", ""):
-        fail("CSS: code blocks should opt back into selection (user-select:text)")
-    if "--mono" not in css:
-        fail("CSS: monospace token missing")
+    # Copy guard, drag guard, ligature guard.
+    for needle, why in (
+        ("user-select:none", "copy guard on the page"),
+        ("user-select:text", "code selection exception"),
+        ("-webkit-user-drag:none", "drag guard"),
+        ("font-variant-ligatures:no-contextual", "ligature cut-off"),
+        ("prefers-reduced-motion", "reduced-motion guard"),
+        ("color-mix(", "modern colour mixing"),
+    ):
+        if needle not in compact:
+            fail(f"CSS: missing {why} ({needle})")
+    # A one-sided colour bar must never carry a radius.
+    for sel, decl in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
+        if re.search(r"border-(?:left|top)\s*:", decl) and re.search(r"border-radius\s*:", decl):
+            radii = re.findall(r"border-radius\s*:\s*([^;]+)", decl)
+            if any(not re.fullmatch(r"\s*0(?:px|rem|em|%)?\s*", r) for r in radii):
+                fail(f"CSS: one-sided border with radius on '{sel.strip()[:60]}'")
+    # Grids never let long code blow out a column.
+    if "grid-template-columns: 1fr" in css.replace("\n", " "):
+        fail("CSS: use minmax(0, 1fr) for grid columns")
 
 
 def check_theme_js():
     js = read("docs/assets/site.js")
     for needle, why in [
-        ("moongl.theme", "theme persistence key"),
+        ("moongl.theme", "theme session key"),
+        ("sessionStorage", "session-scoped persisted choice"),
         ("prefers-color-scheme: dark", "system preference lookup"),
         ("matchMedia", "system preference lookup"),
-        ("localStorage", "persisted choice"),
         ("dataset.theme", "theme attribute"),
         ("[data-theme-toggle]", "toggle hook"),
+        ("at-top", "scrollbar resting state"),
+        ("scrollY", "scroll position check"),
+        ("dragstart", "drag guard"),
+        ("ctrlKey", "select-all guard"),
+        ("metaKey", "select-all guard"),
     ]:
         if needle not in js:
             fail(f"site.js: missing {why} ({needle})")
     for banned, why in [
+        ("localStorage", "cross-refresh persistence"),
         ("navigator.languages", "language detection"),
         ("Intl.DateTimeFormat", "time-based scheduling"),
         ("getHours", "clock-based switching"),
         ("moongl.lang", "language persistence"),
+        ("setInterval", "timed behaviour"),
+        ("requestAnimationFrame", "timed behaviour"),
     ]:
         if banned in js:
             fail(f"site.js: forbidden {why} ({banned})")
-    if "requestAnimationFrame" in js or "setInterval" in js:
-        fail("site.js: theme switching must be event driven, not timed")
 
 
 def check_page(path):
@@ -155,11 +181,22 @@ def check_page(path):
         if banned in text:
             fail(f"{rel}: must be English-only, found {banned!r}")
     # Theme boot script runs before paint and follows the system by default.
-    if "prefers-color-scheme: dark" not in text or "localStorage.getItem" not in text:
-        fail(f"{rel}: inline theme boot script missing")
+    for needle, why in (
+        ("sessionStorage.getItem", "session-scoped theme boot"),
+        ("prefers-color-scheme: dark", "system preference lookup"),
+        ("dataset.theme", "theme boot assignment"),
+        ('classList.add("at-top")', "scrollbar rest state"),
+    ):
+        if needle not in text:
+            fail(f"{rel}: inline theme boot missing {why}")
+    if "localStorage" in text:
+        fail(f"{rel}: theme choice must not persist across refresh (localStorage found)")
     if text.count("data-theme-toggle") != 1:
         fail(f"{rel}: expected exactly one theme toggle button")
-    # Header: consistent navigation with the current page marked.
+    # Skip link.
+    if 'class="skip" href="#main"' not in text or 'id="main"' not in text:
+        fail(f"{rel}: skip link or #main target missing")
+    # Header: consistent navigation, theme button beside the nav, active page.
     header = re.search(r"<header>.*?</header>", text, re.S)
     if not header:
         fail(f"{rel}: no header")
@@ -170,17 +207,31 @@ def check_page(path):
                 fail(f"{rel}: header missing {target}")
         if "github.com/moonbitstack/moongl" not in h:
             fail(f"{rel}: header missing GitHub link")
-        if f'class="on" href="{name}"' not in h:
+        if f'class="on" href="{name}"' not in h or 'aria-current="page"' not in h:
             fail(f"{rel}: current page is not marked active in the header")
+        if not re.search(r"</nav>\s*<button[^>]*data-theme-toggle", h):
+            fail(f"{rel}: theme toggle must sit beside the nav, not inside it")
+    # Footer: repository entry required on every page.
+    footer = re.search(r"<footer>.*?</footer>", text, re.S)
+    if not footer or "github.com/moonbitstack/moongl" not in footer.group(0):
+        fail(f"{rel}: footer missing GitHub repository link")
     # Page-scoped assets.
     if name == "index.html" and 'href="assets/home.css"' not in text:
         fail(f"{rel}: home.css missing")
     if name in ("guide.html", "lab.html", "api.html") and 'href="assets/page.css"' not in text:
         fail(f"{rel}: page.css missing")
-    if name == "lab.html" and 'src="assets/lab.js"' not in text:
-        fail(f"{rel}: lab.js missing")
+    if name == "lab.html":
+        if 'type="module" src="assets/lab.js"' not in text:
+            fail(f"{rel}: lab.js module missing")
+        if 'src="assets/engine-client.js"' in text:
+            fail(f"{rel}: lab.js imports the engine client; no extra script tag")
     if name == "api.html" and 'src="assets/api.js"' not in text:
         fail(f"{rel}: api.js missing")
+    if name == "guide.html":
+        blocks = text.count('<pre data-lang="mbt">')
+        outs = text.count('<p class="out">')
+        if blocks == 0 or outs != blocks:
+            fail(f"{rel}: every guide snippet needs a real Output line ({blocks} blocks, {outs} outputs)")
     # Local references resolve.
     for m in re.finditer(r'(?:href|src)="([^"]+)"', text):
         u = m.group(1)
@@ -203,12 +254,27 @@ def check_page(path):
     for bad in ("CHANGE-ME", "TODO", "Lorem ipsum"):
         if bad in text:
             fail(f"{rel}: placeholder {bad!r} left on the page")
+    # Docs version stamped from moon.mod, never typed by hand.
+    version = read_version()
+    for m in re.finditer(r"moonbitstack/moongl@([\w.\-]+)", text):
+        if m.group(1) != version:
+            fail(f"{rel}: install command pins {m.group(1)}, moon.mod says {version}")
+    if name == "index.html" and not re.search(rf"Release<b[^>]*>{re.escape(version)}</b>", text):
+        fail(f"{rel}: Release stamp does not match moon.mod version {version}")
 
 
 def check_api():
     api = read("docs/api.html")
-    for pkg_path, _folder, pkg_id, _role, mbti_rel in PACKAGES:
+    all_docs = global_docs()
+    total = 0
+    documented_total = 0
+    for pkg_path, folder, pkg_id, _role, mbti_rel in PACKAGES:
         entries = parse_mbti(read(mbti_rel))
+        local = docs_for(folder)
+        expected_docs = sum(
+            1 for e in entries
+            if (local.get(e["name"]) or all_docs.get(e["name"]))
+        )
         marker = f'<section class="api-pkg" id="{pkg_id}"'
         start = api.find(marker)
         if start < 0:
@@ -225,9 +291,18 @@ def check_api():
             fail(f"api.html: {pkg_path} lists {len(items)} entries, mbti declares {len(declared)}")
         if f'data-pkg="{pkg_path}"' not in block:
             fail(f"api.html: {pkg_path} section does not name its package")
+        got_docs = block.count('class="api-doc"')
+        if got_docs != expected_docs:
+            fail(f"api.html: {pkg_path} has {got_docs} doc notes, sources provide {expected_docs}")
+        total += len(entries)
+        documented_total += expected_docs
     for needle in ('id="api-filter"', 'id="api-count"', 'id="api-empty"'):
         if needle not in api:
             fail(f"api.html: missing {needle}")
+    if f'id="api-count">{total} entries<' not in api:
+        fail(f"api.html: api-count does not show {total} entries")
+    if documented_total == 0:
+        fail("api.html: no /// doc comments reached the API reference")
 
 
 def check_wiring():
@@ -236,13 +311,15 @@ def check_wiring():
         "name: Docs",
         "ubuntu-26.04",
         "actions/checkout@v7",
+        "moon build --target js --release src/examples/browser",
+        "docs/engine/moongl.js",
+        "python3 scripts/gen_api.py",
+        "git diff --exit-code docs/",
+        "python3 scripts/check_snippets.py",
+        "python3 scripts/check_site.py",
         "actions/configure-pages@v6",
         "actions/upload-pages-artifact@v5",
         "actions/deploy-pages@v5",
-        "python3 scripts/gen_api.py",
-        "git diff --exit-code docs/api.html",
-        "python3 scripts/check_snippets.py",
-        "python3 scripts/check_site.py",
         "path: docs",
     ):
         if needle not in docs_wf:
@@ -254,12 +331,16 @@ def check_wiring():
         "moon check --target all",
         "moon build --target all",
         "moon test --target all",
+        "moon build --target js --release src/examples/browser",
         "python3 scripts/gen_api.py",
+        "git diff --exit-code docs/",
         "python3 scripts/check_snippets.py",
         "python3 scripts/check_site.py",
     ):
         if needle not in ci:
             fail(f".github/workflows/ci.yml: missing {needle!r}")
+    if "docs/engine/" not in read(".gitignore").splitlines():
+        fail(".gitignore: docs/engine/ must be ignored (built engine is not committed)")
     if "src/examples/" not in read(".moonignore"):
         fail(".moonignore: src/examples/ must not ship")
     readme = read("README.md")
@@ -275,6 +356,19 @@ def check_wiring():
     for bad in ("data-zh", "moongl.lang"):
         if bad in readme:
             fail(f"README.md: forbidden {bad!r}")
+    # The lab must consume the compiled engine, not hand-written message passing.
+    lab_js = read("docs/assets/lab.js")
+    if 'from "./engine-client.js"' not in lab_js:
+        fail("lab.js: must call the compiled engine through engine-client.js")
+    if "scatter_mean" in lab_js or "scatter_softmax" in lab_js:
+        fail("lab.js: message-passing maths belongs to the MoonBit engine, not the page")
+    engine = read("src/examples/browser/main.mbt")
+    for needle in ("export_name", "GraphData::new", "to_csr", "scatter_mean", "scatter_softmax"):
+        if needle not in engine:
+            fail(f"src/examples/browser/main.mbt: missing {needle!r}")
+    worker = read("docs/assets/engine-worker.js")
+    if "../engine/moongl.js" not in worker:
+        fail("engine-worker.js: must import ../engine/moongl.js")
 
 
 def main():
@@ -293,7 +387,8 @@ def main():
     print(
         f"site check passed: {len(PAGES)} pages, "
         f"{len(list((DOCS / 'assets').glob('*')))} assets, "
-        "API entries verified against mbti files, two themes, English only"
+        "API entries and doc notes verified against mbti + /// comments, "
+        "two themes, English only, compiled lab engine"
     )
     return 0
 

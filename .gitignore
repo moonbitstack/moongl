@@ -3,3 +3,6 @@
 !.moonignore
 _*
 target/
+
+# The lab engine is built from src/examples/browser during the docs workflow.
+docs/engine/

@@ -1,0 +1,14 @@
+// Glue for the documentation site: the library compiled to JavaScript, with one
+// export per thing the lab page asks for. Not part of the published surface
+// and not in the API reference.
+import {
+  "moonbitlang/core/math",
+  "moonbitstack/moongl",
+  "moonbitstack/moonjax/spec" @jax_spec,
+}
+
+options(
+  link: { "js": { "format": "esm" } },
+)
+
+pkgtype(kind: "foreign_library")

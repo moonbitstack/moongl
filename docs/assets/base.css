@@ -1,8 +1,9 @@
 /* moongl — shared tokens, type, chrome and controls for the Plain Page site.
  *
  * Two themes only: light (default :root) and dark (html[data-theme="dark"]).
- * The initial theme follows prefers-color-scheme; the header button persists an
- * explicit choice under localStorage key "moongl.theme". No other modes exist.
+ * The initial theme follows prefers-color-scheme on every load; an explicit
+ * toggle lasts for the tab session via sessionStorage ("moongl.theme"), so a
+ * refresh returns to the system preference. Nothing reads the clock.
  */
 
 :root {
@@ -19,7 +20,7 @@
   --line-soft: rgba(27, 27, 25, .07);
   --code-bg: #f3f1ea;
   --code-border: rgba(27, 27, 25, .09);
-  --thumb: rgba(27, 27, 25, .26);
+  --thumb: color-mix(in srgb, #1b1b19 24%, transparent);
 
   --max: 1200px;
   --gutter: 56px;
@@ -36,7 +37,7 @@ html[data-theme="dark"] {
   --line-soft: rgba(233, 232, 227, .08);
   --code-bg: #151618;
   --code-border: rgba(233, 232, 227, .09);
-  --thumb: rgba(233, 232, 227, .24);
+  --thumb: color-mix(in srgb, #e9e8e3 24%, transparent);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -45,24 +46,85 @@ html {
   background: var(--bg);
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  font-variant-ligatures: no-contextual;
 }
 
-/* The scrollbar colours are progressive enhancement; WebKit gets the overlay look. */
+/* Selection is opt-in: only text the reader may copy keeps it. */
+html,
+body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+pre,
+code,
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+button,
+select {
+  -webkit-user-select: none;
+  user-select: none;
+}
+img,
+svg,
+canvas,
+a {
+  -webkit-user-drag: none;
+}
+button,
+input,
+textarea,
+select {
+  font-variant-ligatures: no-contextual;
+}
+
+/* Scrollbars: custom on every scroller. Standard properties live only in the
+ * fallback branch so Chromium keeps its ::-webkit-scrollbar styling. */
+@supports selector(::-webkit-scrollbar) {
+  html::-webkit-scrollbar,
+  pre::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  html::-webkit-scrollbar-track,
+  pre::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  html::-webkit-scrollbar-thumb {
+    border-radius: 99px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+    background-color: var(--thumb);
+  }
+  html.at-top::-webkit-scrollbar-thumb {
+    background-color: transparent;
+  }
+  pre::-webkit-scrollbar-thumb {
+    border-radius: 99px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+    background-color: color-mix(in srgb, var(--ink) 16%, transparent);
+  }
+  pre:hover::-webkit-scrollbar-thumb {
+    background-color: color-mix(in srgb, var(--ink) 34%, transparent);
+  }
+}
+
 @supports not selector(::-webkit-scrollbar) {
   html {
     scrollbar-width: thin;
     scrollbar-color: var(--thumb) transparent;
   }
+  html.at-top {
+    scrollbar-color: transparent transparent;
+  }
+  pre {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--ink) 20%, transparent) transparent;
+  }
 }
-
-::-webkit-scrollbar { width: 10px; height: 10px; background: transparent; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb {
-  background: var(--thumb);
-  border: 3px solid var(--bg);
-  border-radius: 99px;
-}
-::-webkit-scrollbar-corner { background: transparent; }
 
 body {
   background: var(--bg);
@@ -86,6 +148,30 @@ code, pre { font-family: var(--mono); }
   outline-offset: 3px;
 }
 
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  left: 12px;
+  top: -48px;
+  z-index: 50;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 12.5px;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  text-decoration: none;
+  transition: top .2s;
+}
+.skip:focus { top: 12px; }
+
 .wrap {
   max-width: var(--max);
   margin: 0 auto;
@@ -96,9 +182,9 @@ code, pre { font-family: var(--mono); }
 header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  height: 78px;
+  gap: 26px;
+  min-height: 78px;
+  padding: 14px 0;
   border-bottom: 1px solid var(--line-soft);
 }
 
@@ -116,40 +202,41 @@ header {
 nav {
   display: flex;
   align-items: center;
-  gap: 27px;
-  flex-wrap: wrap;
   justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px 25px;
+  margin-left: auto;
 }
-nav a,
-.theme {
+nav a {
   color: var(--muted);
   text-decoration: none;
   font-family: var(--sans);
   font-size: 13px;
   line-height: 1.4;
   letter-spacing: .005em;
-  background: none;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
   transition: color .2s;
 }
-nav a:hover,
-.theme:hover { color: var(--ink); }
+nav a:hover { color: var(--ink); }
 nav a.on { color: var(--ink); }
 nav a .arrow { font-family: var(--mono); font-size: 11px; }
+
 .theme {
+  flex: none;
   font-family: var(--mono);
   font-size: 10px;
   letter-spacing: .14em;
   text-transform: uppercase;
-  color: var(--faint);
+  color: var(--muted);
+  background: none;
+  border: 0;
   border-bottom: 1px solid transparent;
-  padding-bottom: 2px;
-  min-width: 4.2em;
+  padding: 0 0 2px;
+  cursor: pointer;
+  min-width: 4.4em;
   text-align: right;
+  transition: color .2s, border-color .2s;
 }
-.theme:hover { border-bottom-color: var(--line); }
+.theme:hover { color: var(--ink); border-bottom-color: var(--line); }
 
 /* ---------- shared type ---------- */
 .eyebrow {
@@ -204,21 +291,53 @@ pre {
   padding: 18px 20px;
   overflow-x: auto;
   tab-size: 2;
-  -webkit-user-select: text;
-  user-select: text;
+  white-space: pre;
 }
 pre code { font-size: inherit; }
 pre.shell { color: var(--muted); }
+
+.out {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 10px;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.out b {
+  flex: none;
+  font-weight: 400;
+  font-size: 9.5px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.out code {
+  font-family: var(--mono);
+  color: var(--ink);
+  background: none;
+  border: 0;
+  padding: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 p code,
 li code,
 td code,
-dd code {
+dd code,
+.doc .note code,
+.lab-note code {
   font-size: .9em;
   background: var(--code-bg);
   border: 1px solid var(--code-border);
   border-radius: 4px;
   padding: 1px 5px;
   color: var(--ink);
+  overflow-wrap: anywhere;
 }
 
 /* ---------- footer ---------- */
@@ -226,7 +345,7 @@ footer {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 20px;
+  gap: 12px 20px;
   flex-wrap: wrap;
   padding: 26px 0 38px;
   border-top: 1px solid var(--line);
@@ -246,17 +365,27 @@ footer a:hover { color: var(--ink); }
   .pulse { display: none; }
 }
 
-@media (max-width: 900px) {
+@media (width <= 900px) {
   :root { --gutter: 28px; }
-  nav { gap: 18px; }
-  nav a:not(.keep) { display: none; }
-  nav a.on { display: inline; }
-  nav a.keep { display: inline; }
+  nav { gap: 8px 18px; }
 }
 
-@media (max-width: 560px) {
+@media (width <= 680px) {
   :root { --gutter: 22px; }
-  header { height: 68px; }
-  nav { gap: 14px; }
-  .theme { min-width: 0; }
+  header {
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    min-height: 0;
+    padding: 13px 0 11px;
+  }
+  .brand { order: 1; }
+  .theme { order: 2; margin-left: auto; }
+  nav {
+    order: 3;
+    flex-basis: 100%;
+    margin-left: 0;
+    justify-content: space-between;
+    gap: 8px 12px;
+  }
+  nav a { font-size: 12.5px; }
 }

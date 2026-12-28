@@ -15,16 +15,22 @@
 <script>
 (function () {
   var KEY = "moongl.theme", theme;
-  try { theme = localStorage.getItem(KEY); } catch (e) {}
+  try {
+    var nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+    if (nav && nav.type === "reload") sessionStorage.removeItem(KEY);
+    theme = sessionStorage.getItem(KEY);
+  } catch (e) {}
   if (theme !== "light" && theme !== "dark") {
     theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   }
   document.documentElement.dataset.theme = theme;
+  document.documentElement.classList.add("at-top");
 })();
 </script>
 <script defer src="assets/site.js"></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <div class="wrap">
   <header>
     <a class="brand" href="index.html" aria-label="moongl home">
@@ -47,22 +53,22 @@
       <b>moongl</b>
     </a>
     <nav aria-label="Primary">
-      <a class="on" href="index.html">Overview</a>
+      <a class="on" href="index.html" aria-current="page">Overview</a>
       <a href="guide.html">Guide</a>
       <a href="lab.html">Lab</a>
       <a href="api.html">API</a>
-      <a class="keep" href="https://github.com/moonbitstack/moongl">GitHub <span class="arrow">↗</span></a>
-      <button class="theme" type="button" data-theme-toggle aria-label="Switch to dark theme">Dark</button>
+      <a href="https://github.com/moonbitstack/moongl" rel="noopener">GitHub <span class="arrow">↗</span></a>
     </nav>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch to dark theme">Dark</button>
   </header>
 
-  <main>
+  <main id="main">
     <section class="hero">
       <div class="eyebrow">Graph neural networks · MoonBit</div>
       <div class="hero-grid">
         <h1>Message passing,<em>nothing extra.</em></h1>
         <div class="hero-side">
-          <p class="prose">moongl is a graph neural network framework in MoonBit. Sparse CSR/COO graphs, differentiable message passing, Jraph-style padded batches and a full GNN zoo — GCN, GAT, GraphSAGE, GIN, equivariant and temporal layers — agreeing with PyTorch to 1e-9.</p>
+          <p class="prose">moongl is a graph neural network framework in MoonBit. Sparse CSR/COO graphs, differentiable message passing, padded graph batches and a full GNN zoo — GCN, GAT, GraphSAGE, GIN, equivariant and temporal layers — agreeing with PyTorch to 1e-9.</p>
           <div class="links">
             <a class="text-link" href="lab.html">Open the lab <span>↓</span></a>
             <a class="text-link" href="guide.html">Read the guide <span>→</span></a>
@@ -123,7 +129,9 @@
   let gcn = @moongl.GcnConv::new(2, 2)
   let out = @moongl.MessagePassing::propagate(gcn, g, g.x)
   assert_eq(out.shape(), [3, 2])
+  println(out.shape())
 }</code></pre>
+        <p class="out"><b>Output</b><code>[3, 2]</code></p>
       </div>
     </section>
 
@@ -166,7 +174,7 @@
 
   <footer>
     <span>moonbitstack/moongl · Apache-2.0</span>
-    <span><a href="guide.html">Guide</a> · <a href="lab.html">Lab</a> · <a href="api.html">API</a> · <a href="https://mooncakes.io/docs/moonbitstack/moongl">mooncakes</a></span>
+    <span><a href="guide.html">Guide</a> · <a href="lab.html">Lab</a> · <a href="api.html">API</a> · <a href="https://mooncakes.io/docs/moonbitstack/moongl">mooncakes</a> · <a href="https://github.com/moonbitstack/moongl" rel="noopener">GitHub</a></span>
   </footer>
 </div>
 </body>

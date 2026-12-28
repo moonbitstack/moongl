@@ -1,0 +1,23 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moongl/examples/browser"
+
+// Values
+pub fn attention() -> String
+
+pub fn reset() -> String
+
+pub fn set_feature(Int32, Double) -> String
+
+pub fn state() -> String
+
+pub fn step(Int32, Int32) -> String
+
+pub fn toggle_edge(Int32, Int32) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

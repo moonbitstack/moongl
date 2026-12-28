@@ -1,8 +1,9 @@
-/* moongl theme switch.
+/* moongl theme switch and quiet interaction guards.
  *
- * Exactly two states: light and dark. The first visit follows
- * prefers-color-scheme; an explicit toggle stores the choice under the
- * localStorage key "moongl.theme". Nothing here reads the clock.
+ * Two themes only: light and dark. The first load of a tab follows
+ * prefers-color-scheme; an explicit toggle is remembered for the rest of the
+ * session in sessionStorage ("moongl.theme"), so refreshing returns to the
+ * system preference. Nothing here reads the clock or switches by schedule.
  */
 (() => {
   "use strict";
@@ -15,7 +16,7 @@
 
   function saved() {
     try {
-      const value = localStorage.getItem(KEY);
+      const value = sessionStorage.getItem(KEY);
       return value === "light" || value === "dark" ? value : null;
     } catch (error) {
       return null;
@@ -37,7 +38,7 @@
     button.addEventListener("click", () => {
       const next = root.dataset.theme === "dark" ? "light" : "dark";
       try {
-        localStorage.setItem(KEY, next);
+        sessionStorage.setItem(KEY, next);
       } catch (error) {
       }
       apply(next);
@@ -50,4 +51,37 @@
     };
     if (media.addEventListener) media.addEventListener("change", follow);
   }
+
+  /* The page scrollbar stays out of sight while the page rests at the top. */
+  const topState = () => {
+    const y = window.scrollY || window.pageYOffset || 0;
+    root.classList.toggle("at-top", y <= 0);
+  };
+  addEventListener("scroll", topState, { passive: true });
+  topState();
+
+  /* Quiet page: no ghost drags, no whole-page Ctrl+A / Cmd+A. */
+  document.addEventListener("dragstart", (event) => {
+    const target = event.target;
+    if (target && target.closest && target.closest("input, textarea")) return;
+    event.preventDefault();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+    if ((event.key || "").toLowerCase() !== "a") return;
+    const target = event.target;
+    if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
+    const block = target && target.closest ? target.closest("pre") : null;
+    if (block) {
+      const range = document.createRange();
+      range.selectNodeContents(block);
+      const selection = window.getSelection();
+      if (selection) {
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+    }
+    event.preventDefault();
+  });
 })();
