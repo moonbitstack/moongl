@@ -35,13 +35,13 @@ test "readme quick start" {
 
 | Operator | Reference | Max Error |
 | :---: | :---: | :---: |
-| `GcnConv`, `GcnConv` grad, `SageConv`, `GinConv` | `PyTorch 2.11.0` | `< 1e-9` |
+| `GcnConv`, `GcnConv` grad, `SageConv`, `GinConv` | 64-bit dense reference | `< 1e-9` |
 | `scatter_softmax` forward & `custom_vjp` grad | Dense masked softmax | `< 1e-12` |
 | `EgnnConv` $E(3)$ invariance & equivariance | Exact 3D rotation + translation | `< 1e-10` |
 
 ## Conformance
 
-- Graph CSR, batch conservation, hyperedge, and `EGNN` invariants proved in `src/laws` (`moon prove src/laws`) and numerically verified against `PyTorch` (`scripts/verify_gl_ref.py`).
+- Graph CSR, batch conservation, hyperedge, and `EGNN` invariants proved in `src/laws` (`moon prove src/laws`) and numerically verified against a 64-bit dense reference (`scripts/verify_gl_ref.py`).
 
 ## Licence
 

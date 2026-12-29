@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Lab — moongl</title>
-<meta name="description" content="A live ten-node graph that shows CSR message passing with GCN mean aggregation and GAT attention.">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'%3E%3Cstyle%3E@media (prefers-color-scheme:dark){.s{stroke:%23e9e8e3}.f{fill:%23e9e8e3}}%3C/style%3E%3Cg class='s' fill='none' stroke='%231b1b19' stroke-width='2.1' stroke-linecap='round'%3E%3Cpath d='M37.64 12.54 L24.29 14.67'/%3E%3Cpath d='M22.53 21.29 L28.76 26.33'/%3E%3Cpath d='M27.03 36.59 L15.01 40.92'/%3E%3C/g%3E%3Cg class='s' fill='none' stroke='%231b1b19' stroke-width='2.3'%3E%3Ccircle cx='16' cy='16' r='8.4'/%3E%3Ccircle cx='37' cy='33' r='10.6'/%3E%3C/g%3E%3Cg class='f' fill='%231b1b19'%3E%3Ccircle cx='41' cy='12' r='3.4'/%3E%3Ccircle cx='12' cy='42' r='3.2'/%3E%3C/g%3E%3C/svg%3E">
+<meta name="description" content="A live ten-node graph with Ring, Bridge and Star presets showing CSR message passing with Mean, Attention and GraphSAGE aggregation.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'%3E%3Cstyle%3E@media (prefers-color-scheme:dark){.s{stroke:%23e4e7e4}.f{fill:%2352b788}}%3C/style%3E%3Cg class='s' fill='none' stroke='%231e211f' stroke-width='2.1' stroke-linecap='round'%3E%3Cpath d='M37.64 12.54 L24.29 14.67'/%3E%3Cpath d='M22.53 21.29 L28.76 26.33'/%3E%3Cpath d='M27.03 36.59 L15.01 40.92'/%3E%3C/g%3E%3Cg class='s' fill='none' stroke='%231e211f' stroke-width='2.3'%3E%3Ccircle cx='16' cy='16' r='8.4'/%3E%3Ccircle cx='37' cy='33' r='10.6'/%3E%3C/g%3E%3Cg class='f' fill='%232d6a4f'%3E%3Ccircle cx='41' cy='12' r='3.4'/%3E%3Ccircle cx='12' cy='42' r='3.2'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/page.css">
 <script>
@@ -53,29 +53,44 @@
       </svg>
       <b>moongl</b>
     </a>
-    <nav aria-label="Primary">
-      <a href="index.html">Overview</a>
-      <a href="guide.html">Guide</a>
-      <a class="on" href="lab.html" aria-current="page">Lab</a>
-      <a href="api.html">API</a>
-      <a href="https://github.com/moonbitstack/moongl" rel="noopener">GitHub <span class="arrow">↗</span></a>
-    </nav>
-    <button class="theme" type="button" data-theme-toggle aria-label="Switch to dark theme">Dark</button>
+    <div class="frame-nav">
+      <nav aria-label="Primary">
+        <a href="index.html">Overview</a>
+        <a href="guide.html">Guide</a>
+        <a class="on" href="lab.html" aria-current="page">Lab</a>
+        <a href="api.html">API</a>
+        <a href="https://github.com/moonbitstack/moongl" rel="noopener">GitHub <span class="arrow">↗</span></a>
+      </nav>
+      <div class="frame-meta">
+        <span class="frame-tag">Graph neural networks · MoonBit</span>
+        <button class="theme" type="button" data-theme-toggle aria-label="Switch to dark theme">Dark</button>
+      </div>
+    </div>
   </header>
 
   <main id="main">
     <div class="page-head">
       <div class="eyebrow">03 — Lab</div>
       <h1>Watch a message<em>cross the graph.</em></h1>
-      <p class="lede prose">Ten nodes, a COO edge list and one scalar feature per node. Click a node to select it, drag the feature slider or toggle a COO edge, then press Step to run one hop of sparse message passing — computed by the compiled MoonBit library, painted here.</p>
+      <p class="lede prose">Ten nodes, a COO edge list and one scalar feature per node. Choose a topology preset, select a node, adjust its feature or toggle an edge, then press Step to run one hop of sparse message passing — computed by the compiled MoonBit engine.</p>
     </div>
 
     <section class="lab" id="lab" aria-label="Sparse message passing lab">
       <div class="lab-head">
         <div class="lab-title">Lab — sparse message passing</div>
         <div class="modes" role="group" aria-label="Aggregation mode">
-          <button class="mode" type="button" data-mode="0" aria-pressed="true">GCN · mean</button>
-          <button class="mode" type="button" data-mode="1" aria-pressed="false">GAT · attention</button>
+          <button class="mode" type="button" data-mode="0" aria-pressed="true">Mean</button>
+          <button class="mode" type="button" data-mode="1" aria-pressed="false">Attention</button>
+          <button class="mode" type="button" data-mode="2" aria-pressed="false">GraphSAGE</button>
+        </div>
+      </div>
+      <div class="lab-controls-top">
+        <div class="presets" role="group" aria-label="Topology presets">
+          <span class="ctrl-label">Topology</span>
+          <button class="preset" type="button" data-preset="0" aria-pressed="true">Default</button>
+          <button class="preset" type="button" data-preset="1" aria-pressed="false">Ring</button>
+          <button class="preset" type="button" data-preset="2" aria-pressed="false">Bridge</button>
+          <button class="preset" type="button" data-preset="3" aria-pressed="false">Star</button>
         </div>
       </div>
       <div class="lab-body">
@@ -117,8 +132,9 @@
           <div class="side-block">
             <h4>Aggregation</h4>
             <div class="badge-row">
-              <span class="badge on" id="badgeGcn">mean over N(v) ∪ {v}</span>
-              <span class="badge" id="badgeGat">softmax attention</span>
+              <span class="badge on" id="badgeGcn">Mean · uniform over N(v) ∪ {v}</span>
+              <span class="badge" id="badgeGat">Attention · scatter_softmax weights</span>
+              <span class="badge" id="badgeSage">GraphSAGE · 0.5 h(v) + 0.5 mean N(v)</span>
             </div>
           </div>
           <div class="side-foot">
@@ -128,7 +144,7 @@
           </div>
         </aside>
       </div>
-      <p class="lab-note">With <strong>GCN · mean</strong> every source in <code>N(v) ∪ {v}</code> gets the same weight. With <strong>GAT · attention</strong> sources are weighted by <code>scatter_softmax</code> over their features, so edges thicken and thin as attention shifts. Node radius and ink opacity encode the feature, and the CSR ledger above follows the selected node. Every number comes from the MoonBit engine compiled to <code>docs/engine/moongl.js</code>; the script here only paints it.</p>
+      <p class="lab-note">With <strong>Mean</strong> every source in <code>N(v) ∪ {v}</code> gets equal weight. With <strong>Attention</strong> sources are weighted by <code>scatter_softmax</code> over their features, so edges thicken and thin as attention shifts. With <strong>GraphSAGE</strong> the target node blends half its own feature with the mean of its incoming neighbours. Every number comes from the MoonBit engine compiled to <code>docs/engine/moongl.js</code>.</p>
     </section>
   </main>
 

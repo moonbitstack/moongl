@@ -6,10 +6,10 @@
 <meta name="color-scheme" content="light dark">
 <title>Guide — moongl</title>
 <meta name="description" content="Install moongl, build CSR/COO graphs, run message passing layers, sample mini-batches and check the proved laws.">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'%3E%3Cstyle%3E@media (prefers-color-scheme:dark){.s{stroke:%23e9e8e3}.f{fill:%23e9e8e3}}%3C/style%3E%3Cg class='s' fill='none' stroke='%231b1b19' stroke-width='2.1' stroke-linecap='round'%3E%3Cpath d='M37.64 12.54 L24.29 14.67'/%3E%3Cpath d='M22.53 21.29 L28.76 26.33'/%3E%3Cpath d='M27.03 36.59 L15.01 40.92'/%3E%3C/g%3E%3Cg class='s' fill='none' stroke='%231b1b19' stroke-width='2.3'%3E%3Ccircle cx='16' cy='16' r='8.4'/%3E%3Ccircle cx='37' cy='33' r='10.6'/%3E%3C/g%3E%3Cg class='f' fill='%231b1b19'%3E%3Ccircle cx='41' cy='12' r='3.4'/%3E%3Ccircle cx='12' cy='42' r='3.2'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'%3E%3Cstyle%3E@media (prefers-color-scheme:dark){.s{stroke:%23e4e7e4}.f{fill:%2352b788}}%3C/style%3E%3Cg class='s' fill='none' stroke='%231e211f' stroke-width='2.1' stroke-linecap='round'%3E%3Cpath d='M37.64 12.54 L24.29 14.67'/%3E%3Cpath d='M22.53 21.29 L28.76 26.33'/%3E%3Cpath d='M27.03 36.59 L15.01 40.92'/%3E%3C/g%3E%3Cg class='s' fill='none' stroke='%231e211f' stroke-width='2.3'%3E%3Ccircle cx='16' cy='16' r='8.4'/%3E%3Ccircle cx='37' cy='33' r='10.6'/%3E%3C/g%3E%3Cg class='f' fill='%232d6a4f'%3E%3Ccircle cx='41' cy='12' r='3.4'/%3E%3Ccircle cx='12' cy='42' r='3.2'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/page.css">
 <script>
@@ -52,14 +52,19 @@
       </svg>
       <b>moongl</b>
     </a>
-    <nav aria-label="Primary">
-      <a href="index.html">Overview</a>
-      <a class="on" href="guide.html" aria-current="page">Guide</a>
-      <a href="lab.html">Lab</a>
-      <a href="api.html">API</a>
-      <a href="https://github.com/moonbitstack/moongl" rel="noopener">GitHub <span class="arrow">↗</span></a>
-    </nav>
-    <button class="theme" type="button" data-theme-toggle aria-label="Switch to dark theme">Dark</button>
+    <div class="frame-nav">
+      <nav aria-label="Primary">
+        <a href="index.html">Overview</a>
+        <a class="on" href="guide.html" aria-current="page">Guide</a>
+        <a href="lab.html">Lab</a>
+        <a href="api.html">API</a>
+        <a href="https://github.com/moonbitstack/moongl" rel="noopener">GitHub <span class="arrow">↗</span></a>
+      </nav>
+      <div class="frame-meta">
+        <span class="frame-tag">Graph neural networks · MoonBit</span>
+        <button class="theme" type="button" data-theme-toggle aria-label="Switch to dark theme">Dark</button>
+      </div>
+    </div>
   </header>
 
   <main id="main">
@@ -225,8 +230,8 @@
 
       <section id="laws">
         <h2><span class="num">07</span>Laws and conformance</h2>
-        <p class="prose">The <code>laws</code> package states the CSR, fan-out, cluster, batch, hyperedge and EGNN dimension invariants as MoonBit functions and proves them with <code>moon prove src/laws</code>. The PyTorch bridge in <code>scripts/verify_gl_ref.py</code> pins GCN, GraphSAGE and GIN outputs against PyTorch 2.11 with a maximum error below <code>1e-9</code>; <code>scatter_softmax</code> agrees with a dense masked softmax to <code>1e-12</code> and <code>EgnnConv</code> holds E(3) symmetry to <code>1e-10</code>.</p>
-        <p class="note">Run <code>moon prove src/laws</code> locally with z3 installed; CI runs the same proof and the native conformance tests in the conformance job.</p>
+        <p class="prose">The <code>laws</code> package states the CSR, fan-out, cluster, batch, hyperedge and EGNN dimension invariants as MoonBit functions and proves them with <code>moon prove src/laws</code>. Differential tests check <code>GcnConv</code>, <code>SageConv</code> and <code>GinConv</code> against a 64-bit dense reference with a maximum error below <code>1e-9</code>; <code>scatter_softmax</code> agrees with a dense masked softmax to <code>1e-12</code> and <code>EgnnConv</code> holds exact 3D E(3) equivariance to <code>1e-10</code>.</p>
+        <p class="note">Run <code>moon prove src/laws</code> locally with z3 installed to reproduce every formal proof.</p>
       </section>
 
       <section id="surface">

@@ -8,6 +8,8 @@ pub fn reset() -> String
 
 pub fn set_feature(Int32, Double) -> String
 
+pub fn set_preset(Int32) -> String
+
 pub fn state() -> String
 
 pub fn step(Int32, Int32) -> String

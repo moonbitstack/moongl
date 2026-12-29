@@ -1,14 +1,32 @@
 // moongl lab — paints a ten-node graph whose numbers all come from the
 // compiled engine (docs/engine/moongl.js, built from src/examples/browser/).
-// The page owns only layout, pulses and controls; CSR rows, neighbour lists,
-// mean aggregation and attention weights are computed by the library itself.
+// Supports topology presets (Default, Ring, Bridge, Star) and three
+// aggregation modes: GCN mean, GAT attention and GraphSAGE self+neighbour.
 
 import { createEngine } from "./engine-client.js";
 
-const POS = [
-  [110, 92], [252, 56], [402, 96], [548, 72], [152, 242],
-  [306, 196], [452, 246], [96, 386], [332, 356], [546, 376],
-];
+const PRESET_POS = {
+  0: [
+    [110, 92], [252, 56], [402, 96], [548, 72], [152, 242],
+    [306, 196], [452, 246], [96, 386], [332, 356], [546, 376],
+  ],
+  1: Array.from({ length: 10 }, (_, i) => {
+    const a = (i / 10) * Math.PI * 2 - Math.PI / 2;
+    return [Math.round(320 + 210 * Math.cos(a)), Math.round(230 + 168 * Math.sin(a))];
+  }),
+  2: [
+    [96, 130], [186, 86], [190, 210], [92, 290], [260, 230],
+    [380, 230], [450, 140], [544, 110], [462, 340], [552, 286],
+  ],
+  3: [
+    [320, 230],
+    ...Array.from({ length: 9 }, (_, i) => {
+      const a = (i / 9) * Math.PI * 2 - Math.PI / 2;
+      return [Math.round(320 + 204 * Math.cos(a)), Math.round(230 + 166 * Math.sin(a))];
+    }),
+  ],
+};
+
 const SVGNS = "http://www.w3.org/2000/svg";
 
 const $ = (id) => document.getElementById(id);
@@ -17,21 +35,28 @@ const edgesG = $("edges");
 const nodesG = $("nodes");
 const pulsesG = $("pulses");
 
+const nodeGs = [];
 const nodeEls = [];
 const labelEls = [];
 const haloEls = [];
 const ringEls = [];
 
 let state = null;
+let preset = 0; // 0 Default, 1 Ring, 2 Bridge, 3 Star
 let selected = 0;
-let mode = 0; // 0 GCN mean, 1 GAT attention
+let mode = 0; // 0 GCN mean, 1 GAT attention, 2 GraphSAGE
 let busy = false;
 let running = false;
 let timer = null;
 let noteOverride = "";
 
-/* ---------- static node scaffolding (positions + labels only) ---------- */
-POS.forEach((p, i) => {
+function posOf(i) {
+  return (PRESET_POS[preset] || PRESET_POS[0])[i];
+}
+
+/* ---------- static node scaffolding (repositioned per preset) ---------- */
+for (let i = 0; i < 10; i += 1) {
+  const p = posOf(i);
   const g = document.createElementNS(SVGNS, "g");
   g.setAttribute("transform", `translate(${p[0]},${p[1]})`);
   const halo = document.createElementNS(SVGNS, "circle");
@@ -62,11 +87,12 @@ POS.forEach((p, i) => {
   t.textContent = String(i);
   g.append(halo, ring, c, t);
   nodesG.appendChild(g);
+  nodeGs.push(g);
   nodeEls.push(c);
   labelEls.push(t);
   haloEls.push(halo);
   ringEls.push(ring);
-});
+}
 
 /* ---------- paint ---------- */
 const keyOf = (a, b) => (a < b ? `${a}-${b}` : `${b}-${a}`);
@@ -75,14 +101,22 @@ function paint() {
   if (!state) return;
   const { features, pairs, row_ptr, col_idx, edgeWeights } = state;
 
+  // reposition nodes when switching topology presets
+  for (let i = 0; i < 10; i += 1) {
+    const p = posOf(i);
+    nodeGs[i].setAttribute("transform", `translate(${p[0]},${p[1]})`);
+  }
+
   // edges: one hairline per COO pair, GAT weights thicken the line
   edgesG.replaceChildren();
   pairs.forEach(([a, b]) => {
+    const p1 = posOf(a);
+    const p2 = posOf(b);
     const line = document.createElementNS(SVGNS, "line");
-    line.setAttribute("x1", POS[a][0]);
-    line.setAttribute("y1", POS[a][1]);
-    line.setAttribute("x2", POS[b][0]);
-    line.setAttribute("y2", POS[b][1]);
+    line.setAttribute("x1", p1[0]);
+    line.setAttribute("y1", p1[1]);
+    line.setAttribute("x2", p2[0]);
+    line.setAttribute("y2", p2[1]);
     line.setAttribute("class", "edge");
     line.dataset.key = keyOf(a, b);
     if (mode === 1 && edgeWeights) {
@@ -97,7 +131,7 @@ function paint() {
   features.forEach((h, i) => {
     const r = 9 + h * 9;
     nodeEls[i].setAttribute("r", r.toFixed(1));
-    nodeEls[i].setAttribute("fill-opacity", (0.14 + h * 0.86).toFixed(2));
+    nodeEls[i].setAttribute("fill-opacity", (0.18 + h * 0.82).toFixed(2));
     labelEls[i].setAttribute("y", (r + 15).toFixed(1));
     haloEls[i].setAttribute("r", (r + 6).toFixed(1));
     haloEls[i].classList.toggle("on", i === selected);
@@ -131,6 +165,7 @@ async function refreshAttention() {
 
 async function applyState(json, { clearNote = false } = {}) {
   state = JSON.parse(json);
+  if (typeof state.preset === "number") preset = state.preset;
   if (clearNote) noteOverride = "";
   if (mode === 1) state.edgeWeights = await refreshAttention();
   else delete state.edgeWeights;
@@ -148,8 +183,8 @@ const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
 function pulse(src, tgt, dur, radius) {
   return new Promise((resolve) => {
-    const [x1, y1] = POS[src];
-    const [x2, y2] = POS[tgt];
+    const [x1, y1] = posOf(src);
+    const [x2, y2] = posOf(tgt);
     const c = document.createElementNS(SVGNS, "circle");
     c.setAttribute("class", "pulse");
     c.setAttribute("r", radius.toFixed(1));
@@ -194,8 +229,9 @@ async function stepSelected() {
   const breakdown = res.sources
     .map((s, k) => `${s}:${res.weights[k].toFixed(2)}`)
     .join(" ");
+  const selfNote = mode === 2 ? "self:0.50 " : "";
   noteOverride =
-    `h[${target}] ${res.old.toFixed(3)} → ${res.new.toFixed(3)} · ${breakdown}`;
+    `h[${target}] ${res.old.toFixed(3)} → ${res.new.toFixed(3)} · ${selfNote}${breakdown}`;
   state = res;
   if (mode === 1) state.edgeWeights = await refreshAttention();
   paint();
@@ -259,6 +295,22 @@ $("btnReset").addEventListener("click", async () => {
   await applyState(await engine.call("reset"), { clearNote: true });
 });
 
+document.querySelectorAll(".preset").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    if (running) {
+      running = false;
+      clearInterval(timer);
+      $("btnRun").textContent = "Run";
+    }
+    busy = false;
+    preset = Number(btn.dataset.preset);
+    selected = 0;
+    document.querySelectorAll(".preset").forEach((b) =>
+      b.setAttribute("aria-pressed", String(b === btn)));
+    await applyState(await engine.call("set_preset", preset), { clearNote: true });
+  });
+});
+
 document.querySelectorAll(".mode").forEach((btn) => {
   btn.addEventListener("click", async () => {
     mode = Number(btn.dataset.mode);
@@ -266,6 +318,8 @@ document.querySelectorAll(".mode").forEach((btn) => {
       b.setAttribute("aria-pressed", String(b === btn)));
     $("badgeGcn").classList.toggle("on", mode === 0);
     $("badgeGat").classList.toggle("on", mode === 1);
+    const badgeSage = $("badgeSage");
+    if (badgeSage) badgeSage.classList.toggle("on", mode === 2);
     noteOverride = "";
     if (state) await applyState(JSON.stringify(state));
   });

@@ -28,6 +28,7 @@ REQUIRED = [
     "docs/assets/home.css",
     "docs/assets/page.css",
     "docs/assets/site.js",
+    "docs/assets/home-topo.js",
     "docs/assets/lab.js",
     "docs/assets/api.js",
     "docs/assets/engine-client.js",
@@ -218,7 +219,7 @@ def check_page(path):
     # Skip link.
     if 'class="skip" href="#main"' not in text or 'id="main"' not in text:
         fail(f"{rel}: skip link or #main target missing")
-    # Header: consistent navigation, theme button beside the nav, active page.
+    # Header: Corner-Anchored Gallery Frame with brand mark, nav and theme toggle.
     header = re.search(r"<header>.*?</header>", text, re.S)
     if not header:
         fail(f"{rel}: no header")
@@ -231,17 +232,36 @@ def check_page(path):
             fail(f"{rel}: header missing GitHub link")
         if f'class="on" href="{name}"' not in h or 'aria-current="page"' not in h:
             fail(f"{rel}: current page is not marked active in the header")
-        if not re.search(r"</nav>\s*<button[^>]*data-theme-toggle", h):
-            fail(f"{rel}: theme toggle must sit beside the nav, not inside it")
+        if 'class="frame-nav"' not in h or 'class="frame-meta"' not in h:
+            fail(f"{rel}: header must use the Corner-Anchored Gallery Frame layout")
+        if re.search(r"<nav\b[^>]*>.*?data-theme-toggle.*?</nav>", h, re.S):
+            fail(f"{rel}: theme toggle must sit outside <nav>")
     # Footer: repository entry required on every page.
     footer = re.search(r"<footer>.*?</footer>", text, re.S)
     if not footer or "github.com/moonbitstack/moongl" not in footer.group(0):
         fail(f"{rel}: footer missing GitHub repository link")
     # Page-scoped assets.
-    if name == "index.html" and 'href="assets/home.css"' not in text:
-        fail(f"{rel}: home.css missing")
+    if name == "index.html":
+        if 'href="assets/home.css"' not in text:
+            fail(f"{rel}: home.css missing")
+        if 'type="module" src="assets/home-topo.js"' not in text:
+            fail(f"{rel}: home-topo.js module missing")
+        for num, heading in (
+            ("01", "Live topology"),
+            ("02", "What is inside"),
+            ("03", "Quick start"),
+            ("04", "Numerical invariants"),
+            ("05", "Explore"),
+        ):
+            if f'<span class="num">{num}</span><h2>{heading}</h2>' not in text:
+                fail(f"{rel}: missing section {num} {heading}")
     if name in ("guide.html", "lab.html", "api.html") and 'href="assets/page.css"' not in text:
         fail(f"{rel}: page.css missing")
+    if "Instrument+Serif" in text or "Instrument Serif" in text:
+        fail(f"{rel}: Instrument Serif must not be used")
+    for banned_copy in ("PyTorch", "pytorch", "CI regenerates"):
+        if banned_copy in text:
+            fail(f"{rel}: forbidden copy {banned_copy!r} found")
     if name == "lab.html":
         if 'type="module" src="assets/lab.js"' not in text:
             fail(f"{rel}: lab.js module missing")
@@ -318,7 +338,7 @@ def check_api():
             fail(f"api.html: {pkg_path} has {got_docs} doc notes, sources provide {expected_docs}")
         total += len(entries)
         documented_total += expected_docs
-    for needle in ('id="api-filter"', 'id="api-count"', 'id="api-empty"'):
+    for needle in ('id="api-filter"', 'id="api-count"', 'id="api-empty"', 'class="api-pills"', 'class="api-sticky"'):
         if needle not in api:
             fail(f"api.html: missing {needle}")
     if f'id="api-count">{total} entries<' not in api:
@@ -380,14 +400,19 @@ def check_wiring():
             fail(f"README.md: forbidden {bad!r}")
     if 'src="docs/assets/logo.svg"' not in readme:
         fail("README.md: static mark missing above the title")
-    # The lab must consume the compiled engine, not hand-written message passing.
+    # Both the lab and homepage specimen must consume the compiled engine.
     lab_js = read("docs/assets/lab.js")
     if 'from "./engine-client.js"' not in lab_js:
         fail("lab.js: must call the compiled engine through engine-client.js")
     if "scatter_mean" in lab_js or "scatter_softmax" in lab_js:
         fail("lab.js: message-passing maths belongs to the MoonBit engine, not the page")
+    home_js = read("docs/assets/home-topo.js")
+    if 'from "./engine-client.js"' not in home_js:
+        fail("home-topo.js: must call the compiled engine through engine-client.js")
+    if "scatter_mean" in home_js or "scatter_softmax" in home_js:
+        fail("home-topo.js: message-passing maths belongs to the MoonBit engine, not the page")
     engine = read("src/examples/browser/main.mbt")
-    for needle in ("export_name", "GraphData::new", "to_csr", "scatter_mean", "scatter_softmax"):
+    for needle in ("export_name", "set_preset", "GraphData::new", "to_csr", "scatter_mean", "scatter_softmax"):
         if needle not in engine:
             fail(f"src/examples/browser/main.mbt: missing {needle!r}")
     worker = read("docs/assets/engine-worker.js")

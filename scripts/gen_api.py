@@ -207,16 +207,27 @@ def section(pkg: tuple, used: set[str], all_docs: dict[str, str]) -> tuple[str, 
 
 def build() -> tuple[str, int, int, int]:
     sections = []
+    pills = [
+        '<button class="api-pill on" type="button" data-filter-pkg="" aria-pressed="true">All</button>'
+    ]
     used: set[str] = set()
     all_docs = global_docs()
     total = documented = 0
     for pkg in PACKAGES:
         text, count, have = section(pkg, used, all_docs)
         sections.append(text)
+        pkg_id = pkg[2]
+        pills.append(
+            f'<button class="api-pill" type="button" data-filter-pkg="{pkg_id}" aria-pressed="false">{html.escape(pkg_id)}</button>'
+        )
         total += count
         documented += have
     body = "\n".join(sections)
-    page = TEMPLATE.replace("{{SECTIONS}}", body).replace("{{TOTAL}}", str(total))
+    page = (
+        TEMPLATE.replace("{{SECTIONS}}", body)
+        .replace("{{PILLS}}", "\n        ".join(pills))
+        .replace("{{TOTAL}}", str(total))
+    )
     return page, total, len(PACKAGES), documented
 
 
@@ -228,10 +239,10 @@ HEAD = """<!DOCTYPE html>
 <meta name="color-scheme" content="light dark">
 <title>API reference — moongl</title>
 <meta name="description" content="Public API of moonbitstack/moongl: graph containers, message passing, samplers, GNN layers and proved laws.">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'%3E%3Cstyle%3E@media (prefers-color-scheme:dark){.s{stroke:%23e9e8e3}.f{fill:%23e9e8e3}}%3C/style%3E%3Cg class='s' fill='none' stroke='%231b1b19' stroke-width='2.1' stroke-linecap='round'%3E%3Cpath d='M37.64 12.54 L24.29 14.67'/%3E%3Cpath d='M22.53 21.29 L28.76 26.33'/%3E%3Cpath d='M27.03 36.59 L15.01 40.92'/%3E%3C/g%3E%3Cg class='s' fill='none' stroke='%231b1b19' stroke-width='2.3'%3E%3Ccircle cx='16' cy='16' r='8.4'/%3E%3Ccircle cx='37' cy='33' r='10.6'/%3E%3C/g%3E%3Cg class='f' fill='%231b1b19'%3E%3Ccircle cx='41' cy='12' r='3.4'/%3E%3Ccircle cx='12' cy='42' r='3.2'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'%3E%3Cstyle%3E@media (prefers-color-scheme:dark){.s{stroke:%23e4e7e4}.f{fill:%2352b788}}%3C/style%3E%3Cg class='s' fill='none' stroke='%231e211f' stroke-width='2.1' stroke-linecap='round'%3E%3Cpath d='M37.64 12.54 L24.29 14.67'/%3E%3Cpath d='M22.53 21.29 L28.76 26.33'/%3E%3Cpath d='M27.03 36.59 L15.01 40.92'/%3E%3C/g%3E%3Cg class='s' fill='none' stroke='%231e211f' stroke-width='2.3'%3E%3Ccircle cx='16' cy='16' r='8.4'/%3E%3Ccircle cx='37' cy='33' r='10.6'/%3E%3C/g%3E%3Cg class='f' fill='%232d6a4f'%3E%3Ccircle cx='41' cy='12' r='3.4'/%3E%3Ccircle cx='12' cy='42' r='3.2'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/page.css">
 <script>
@@ -275,25 +286,35 @@ HEAD = """<!DOCTYPE html>
       </svg>
       <b>moongl</b>
     </a>
-    <nav aria-label="Primary">
-      <a href="index.html">Overview</a>
-      <a href="guide.html">Guide</a>
-      <a href="lab.html">Lab</a>
-      <a class="on" href="api.html" aria-current="page">API</a>
-      <a href="https://github.com/moonbitstack/moongl" rel="noopener">GitHub <span class="arrow">↗</span></a>
-    </nav>
-    <button class="theme" type="button" data-theme-toggle aria-label="Switch to dark theme">Dark</button>
+    <div class="frame-nav">
+      <nav aria-label="Primary">
+        <a href="index.html">Overview</a>
+        <a href="guide.html">Guide</a>
+        <a href="lab.html">Lab</a>
+        <a class="on" href="api.html" aria-current="page">API</a>
+        <a href="https://github.com/moonbitstack/moongl" rel="noopener">GitHub <span class="arrow">↗</span></a>
+      </nav>
+      <div class="frame-meta">
+        <span class="frame-tag">Graph neural networks · MoonBit</span>
+        <button class="theme" type="button" data-theme-toggle aria-label="Switch to dark theme">Dark</button>
+      </div>
+    </div>
   </header>
 
   <main id="main" class="api-page">
     <div class="page-head">
       <div class="eyebrow">04 — API reference</div>
       <h1>Every public<em>signature.</em></h1>
-      <p class="lede prose">Generated from the module's <code>pkg.generated.mbti</code> files by <code>scripts/gen_api.py</code>; CI regenerates the page and fails on any diff.</p>
+      <p class="lede prose">Extracted directly from the module's <code>pkg.generated.mbti</code> files and source doc comments across all seven packages.</p>
     </div>
-    <div class="api-tools">
-      <input id="api-filter" type="search" placeholder="Filter by name or signature…" aria-label="Filter API entries" autocomplete="off">
-      <span id="api-count">{{TOTAL}} entries</span>
+    <div class="api-sticky">
+      <div class="api-tools">
+        <input id="api-filter" type="search" placeholder="Filter by name or signature…" aria-label="Filter API entries" autocomplete="off">
+        <span id="api-count">{{TOTAL}} entries</span>
+      </div>
+      <div class="api-pills" role="group" aria-label="Filter by package">
+        {{PILLS}}
+      </div>
     </div>
     <p class="api-empty" id="api-empty">No entries match this filter.</p>
 """

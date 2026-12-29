@@ -8,6 +8,7 @@
 
 ///|
 priv struct Lab {
+  mut preset : Int32
   mut pairs : Array[(Int32, Int32)]
   mut feat : Array[Double]
 }
@@ -41,7 +42,81 @@ let init_feat : Array[Double] = [
 ]
 
 ///|
-let lab : Lab = { pairs: init_pairs.copy(), feat: init_feat.copy(), }
+let ring_pairs : Array[(Int32, Int32)] = [
+  (0, 1),
+  (1, 2),
+  (2, 3),
+  (3, 4),
+  (4, 5),
+  (5, 6),
+  (6, 7),
+  (7, 8),
+  (8, 9),
+  (9, 0),
+]
+
+///|
+let ring_feat : Array[Double] = [
+  0.92, 0.20, 0.65, 0.30, 0.84, 0.18, 0.72, 0.40, 0.88, 0.26,
+]
+
+///|
+let bridge_pairs : Array[(Int32, Int32)] = [
+  (0, 1),
+  (0, 2),
+  (1, 2),
+  (1, 4),
+  (2, 4),
+  (3, 4),
+  (0, 3),
+  (4, 5),
+  (5, 6),
+  (5, 7),
+  (6, 7),
+  (6, 9),
+  (7, 9),
+  (8, 9),
+  (5, 8),
+]
+
+///|
+let bridge_feat : Array[Double] = [
+  0.16, 0.22, 0.28, 0.14, 0.38, 0.78, 0.86, 0.92, 0.74, 0.88,
+]
+
+///|
+let star_pairs : Array[(Int32, Int32)] = [
+  (0, 1),
+  (0, 2),
+  (0, 3),
+  (0, 4),
+  (0, 5),
+  (0, 6),
+  (0, 7),
+  (0, 8),
+  (0, 9),
+]
+
+///|
+let star_feat : Array[Double] = [
+  0.50, 0.94, 0.20, 0.82, 0.14, 0.76, 0.28, 0.88, 0.32, 0.68,
+]
+
+///|
+fn preset_data(id : Int32) -> (Array[(Int32, Int32)], Array[Double]) {
+  if id == 1 {
+    (ring_pairs.copy(), ring_feat.copy())
+  } else if id == 2 {
+    (bridge_pairs.copy(), bridge_feat.copy())
+  } else if id == 3 {
+    (star_pairs.copy(), star_feat.copy())
+  } else {
+    (init_pairs.copy(), init_feat.copy())
+  }
+}
+
+///|
+let lab : Lab = { preset: 0, pairs: init_pairs.copy(), feat: init_feat.copy(), }
 
 ///|
 fn directed(l : Lab) -> (Array[Int32], Array[Int32]) {
@@ -123,6 +198,8 @@ fn state_fields(l : Lab) -> String {
   let (row_ptr, col_idx) = csr_json(l)
   "\"n\":" +
   node_count.to_string() +
+  ",\"preset\":" +
+  l.preset.to_string() +
   ",\"features\":" +
   doubles_json(l.feat) +
   ",\"pairs\":" +
@@ -194,8 +271,20 @@ pub fn state() -> String {
 ///|
 #export_name("reset")
 pub fn reset() -> String {
-  lab.pairs = init_pairs.copy()
-  lab.feat = init_feat.copy()
+  let (p, f) = preset_data(lab.preset)
+  lab.pairs = p
+  lab.feat = f
+  state_json(lab)
+}
+
+///|
+#export_name("set_preset")
+pub fn set_preset(preset : Int32) -> String {
+  let id = if preset >= 0 && preset <= 3 { preset } else { 0 }
+  lab.preset = id
+  let (p, f) = preset_data(id)
+  lab.pairs = p
+  lab.feat = f
   state_json(lab)
 }
 
@@ -279,7 +368,7 @@ pub fn step(mode : Int32, target : Int32) -> String {
           weights.push(share)
         }
       }
-    } else {
+    } else if mode == 1 {
       let logits = @jax_spec.Tensor::from_array(vals, shape=[e, 1])
       let attn = @moongl.scatter_softmax(logits, d2, node_count)
       let weighted = attn * msgs
@@ -291,6 +380,29 @@ pub fn step(mode : Int32, target : Int32) -> String {
           sources.push(base_src[k])
           weights.push(attn_vals[k])
         }
+      }
+    } else {
+      let deg = degree(lab, target)
+      if deg > 0 && base_src.length() > 0 {
+        let nbr_vals : Array[Double] = []
+        for k = 0; k < base_src.length(); k = k + 1 {
+          nbr_vals.push(lab.feat[base_src[k].to_int()])
+        }
+        let nbr_msgs = @jax_spec.Tensor::from_array(nbr_vals, shape=[
+          base_src.length(),
+          1,
+        ])
+        let nbr_mean = @moongl.scatter_mean(nbr_msgs, base_dst, node_count)
+        new_val = 0.5 * old + 0.5 * nbr_mean.to_doubles()[t]
+        let share = 0.5 / deg.to_double()
+        for k = 0; k < base_src.length(); k = k + 1 {
+          if base_dst[k] == target {
+            sources.push(base_src[k])
+            weights.push(share)
+          }
+        }
+      } else {
+        new_val = old
       }
     }
     lab.feat[t] = new_val
