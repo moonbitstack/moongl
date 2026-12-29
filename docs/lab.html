@@ -62,7 +62,7 @@
         <a href="https://github.com/moonbitstack/moongl" rel="noopener">GitHub <span class="arrow">↗</span></a>
       </nav>
       <div class="frame-meta">
-        <span class="frame-tag">Graph neural networks · MoonBit</span>
+        <span class="frame-tag">7 packages · CSR message passing</span>
         <button class="theme" type="button" data-theme-toggle aria-label="Switch to dark theme">Dark</button>
       </div>
     </div>
@@ -100,6 +100,11 @@
             <g id="pulses"></g>
             <g id="nodes"></g>
           </svg>
+          <div class="stage-legend" aria-label="Graph legend">
+            <span><i class="lg-dot" aria-hidden="true"></i>fill = feature h(v)</span>
+            <span><i class="lg-halo" aria-hidden="true"></i>halo = selected node</span>
+            <span><i class="lg-edge" aria-hidden="true"></i>emerald = active 1-hop CSR incoming edges</span>
+          </div>
         </div>
         <aside class="side">
           <div class="side-block">
@@ -144,7 +149,7 @@
           </div>
         </aside>
       </div>
-      <p class="lab-note">With <strong>Mean</strong> every source in <code>N(v) ∪ {v}</code> gets equal weight. With <strong>Attention</strong> sources are weighted by <code>scatter_softmax</code> over their features, so edges thicken and thin as attention shifts. With <strong>GraphSAGE</strong> the target node blends half its own feature with the mean of its incoming neighbours. Every number comes from the MoonBit engine compiled to <code>docs/engine/moongl.js</code>.</p>
+      <p class="lab-note">With <strong>Mean</strong> every source in <code>N(v) ∪ {v}</code> gets equal weight. With <strong>Attention</strong> sources are weighted by <code>scatter_softmax</code> over their features, so edges thicken and thin as attention shifts. With <strong>GraphSAGE</strong> the target node blends half its own feature with the mean of its incoming neighbours. Runs live in your browser via MoonBit compiled to JavaScript.</p>
     </section>
   </main>
 

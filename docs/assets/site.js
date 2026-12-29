@@ -84,4 +84,37 @@
     }
     event.preventDefault();
   });
+
+  document.querySelectorAll("[data-copy]").forEach((button) => {
+    const label = button.textContent;
+    let resetTimer = null;
+    button.addEventListener("click", () => {
+      const value = button.dataset.copy || "";
+      const done = () => {
+        button.textContent = "Copied";
+        button.classList.add("copied");
+        if (resetTimer) clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => {
+          button.textContent = label;
+          button.classList.remove("copied");
+        }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(value).then(done, () => {});
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = value;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          done();
+        } catch (error) {}
+        ta.remove();
+      }
+    });
+  });
 })();

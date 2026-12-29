@@ -295,7 +295,7 @@ HEAD = """<!DOCTYPE html>
         <a href="https://github.com/moonbitstack/moongl" rel="noopener">GitHub <span class="arrow">↗</span></a>
       </nav>
       <div class="frame-meta">
-        <span class="frame-tag">Graph neural networks · MoonBit</span>
+        <span class="frame-tag">7 packages · CSR message passing</span>
         <button class="theme" type="button" data-theme-toggle aria-label="Switch to dark theme">Dark</button>
       </div>
     </div>
@@ -305,7 +305,7 @@ HEAD = """<!DOCTYPE html>
     <div class="page-head">
       <div class="eyebrow">04 — API reference</div>
       <h1>Every public<em>signature.</em></h1>
-      <p class="lede prose">Extracted directly from the module's <code>pkg.generated.mbti</code> files and source doc comments across all seven packages.</p>
+      <p class="lede prose">Every public signature across all seven packages.</p>
     </div>
     <div class="api-sticky">
       <div class="api-tools">

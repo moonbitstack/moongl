@@ -256,7 +256,7 @@ nav a .arrow { font-family: var(--mono); font-size: 11px; color: var(--faint); }
   justify-content: flex-end;
   gap: 18px;
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: .16em;
   text-transform: uppercase;
   color: var(--faint);
@@ -268,7 +268,7 @@ nav a .arrow { font-family: var(--mono); font-size: 11px; color: var(--faint); }
 .theme {
   flex: none;
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: .16em;
   text-transform: uppercase;
   color: var(--muted);
@@ -359,7 +359,7 @@ pre.shell { color: var(--muted); }
 .out b {
   flex: none;
   font-weight: 500;
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: .16em;
   text-transform: uppercase;
   color: var(--accent);
@@ -440,7 +440,7 @@ footer a:hover { color: var(--accent); }
     justify-content: space-between;
   }
   .frame-tag {
-    font-size: 9px;
-    letter-spacing: .12em;
+    font-size: 10px;
+    letter-spacing: .1em;
   }
 }

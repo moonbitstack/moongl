@@ -132,7 +132,7 @@ function paint() {
     const r = 9 + h * 9;
     nodeEls[i].setAttribute("r", r.toFixed(1));
     nodeEls[i].setAttribute("fill-opacity", (0.18 + h * 0.82).toFixed(2));
-    labelEls[i].setAttribute("y", (r + 15).toFixed(1));
+    labelEls[i].setAttribute("y", (r + 19).toFixed(1));
     haloEls[i].setAttribute("r", (r + 6).toFixed(1));
     haloEls[i].classList.toggle("on", i === selected);
     nodeEls[i].classList.toggle("sel", i === selected);
@@ -345,7 +345,7 @@ $("btnEdge").disabled = true;
     $("feat").disabled = false;
   } catch (err) {
     $("note").textContent =
-      "The compiled engine is missing. Build it with: moon build --target js --release src/examples/browser";
+      "Static preview (compile browser bundle for live execution)";
     console.error(err);
   }
 })();

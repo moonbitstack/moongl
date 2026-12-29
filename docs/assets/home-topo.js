@@ -96,7 +96,7 @@ if (svg) {
       nodeEls[i].setAttribute("aria-pressed", String(i === selected));
       haloEls[i].setAttribute("r", (r + 5).toFixed(1));
       haloEls[i].classList.toggle("on", i === selected);
-      labelEls[i].setAttribute("y", (r + 13).toFixed(1));
+      labelEls[i].setAttribute("y", (r + 17).toFixed(1));
     });
 
     const start = row_ptr[selected];
@@ -197,7 +197,7 @@ if (svg) {
       resetBtn.disabled = false;
     } catch (err) {
       noteEl.textContent =
-        "Build the browser engine with: moon build --target js --release src/examples/browser";
+        "Static preview (compile browser bundle for live execution)";
       console.error(err);
     }
   })();

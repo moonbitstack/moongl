@@ -62,7 +62,7 @@
         <a href="https://github.com/moonbitstack/moongl" rel="noopener">GitHub <span class="arrow">↗</span></a>
       </nav>
       <div class="frame-meta">
-        <span class="frame-tag">Graph neural networks · MoonBit</span>
+        <span class="frame-tag">7 packages · CSR message passing</span>
         <button class="theme" type="button" data-theme-toggle aria-label="Switch to dark theme">Dark</button>
       </div>
     </div>
@@ -97,6 +97,11 @@
             <g id="home-pulses"></g>
             <g id="home-nodes"></g>
           </svg>
+          <div class="topo-legend" aria-label="Graph legend">
+            <span><i class="lg-dot" aria-hidden="true"></i>fill = feature h(v)</span>
+            <span><i class="lg-halo" aria-hidden="true"></i>halo = selected node</span>
+            <span><i class="lg-edge" aria-hidden="true"></i>emerald = active 1-hop CSR incoming edges</span>
+          </div>
         </div>
         <div class="topo-side">
           <div class="topo-modes" role="group" aria-label="Aggregation mode">
@@ -154,7 +159,10 @@
       <div class="split">
         <div>
           <p class="prose">Add the module, then build a graph and propagate one layer. A graph is a feature tensor plus edge lists; a layer is anything that implements <code>MessagePassing</code>.</p>
-          <pre class="shell"><code>moon add moonbitstack/moongl@0.3.2</code></pre>
+          <div class="shell-row">
+            <pre class="shell"><code>moon add moonbitstack/moongl</code></pre>
+            <button class="copy-btn" type="button" data-copy="moon add moonbitstack/moongl" aria-label="Copy install command">Copy</button>
+          </div>
         </div>
         <div class="code-col">
           <pre data-lang="mbt"><code>test "quick start" {
