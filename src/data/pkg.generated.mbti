@@ -17,6 +17,8 @@ pub fn batch_graph_collate() -> @pipe.Collate[GraphData, BatchGraph]
 
 pub fn from_pgq(&@moonpgq.Graph, Array[String], label? : String, edge_labels? : Array[String]) -> (GraphData, Array[@moonpgq.Value]) raise @spec.Refused
 
+pub fn from_pgq_hetero(&@moonpgq.Graph, Map[String, Array[String]], edge_labels? : Array[String]) -> (HeteroGraphData, Map[String, Array[@moonpgq.Value]]) raise @spec.Refused
+
 pub fn from_relational(@dataset.RelationalDataset, cutoff_time? : Int64) -> HeteroGraphData raise @spec.Refused
 
 pub fn gl_config_resolve(config? : GlConfig, fanouts? : Array[Int32], max_padded_nodes? : Int32, max_padded_edges? : Int32, pe_steps? : Int32, neg_ratio? : Int32, seed? : UInt64) -> (GlConfig, @moonknob.Provenance) raise @spec.Refused

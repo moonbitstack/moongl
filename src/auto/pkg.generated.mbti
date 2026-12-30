@@ -7,43 +7,75 @@ import {
 }
 
 // Values
+pub fn k_hop_subgraph(@data.GraphData, Int32, hops? : Int32) -> @data.GraphData raise @spec.Refused
+
 pub fn maml_gnn_adapt((@spec.Tensor) -> @spec.Tensor raise @spec.Refused, @spec.Tensor, inner_lr? : Double, steps? : Int32) -> @spec.Tensor raise @spec.Refused
 
 pub fn proto_gnn_logits(@spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
 pub fn reptile_gnn_update(@spec.Tensor, @spec.Tensor, meta_lr? : Double) -> @spec.Tensor
 
-pub fn tune_gin_eps_pso(@data.GraphData, @spec.Tensor, @spec.Tensor, eps_min? : Double, eps_max? : Double, n_particles? : Int32, max_iter? : Int32, seed? : UInt64) -> AutoGlResult raise @spec.Refused
+pub fn tune_gnn_arch((GnnConfig) -> Double, space? : GnnSpace, n_trials? : Int32, seed? : UInt64) -> (GnnConfig, Double) raise @spec.Refused
+
+pub fn tune_gnn_motpe((GnnConfig) -> (Double, Double), space? : GnnSpace, n_trials? : Int32, seed? : UInt64) -> Array[(GnnConfig, Double, Double)] raise @spec.Refused
 
 pub fn tune_gnn_tpe_asha((Double, Double) -> Double, space? : GnnSpace, n_trials? : Int32, seed? : UInt64) -> (Double, Double, Double) raise @spec.Refused
 
 // Errors
 
 // Types and methods
-pub(all) struct AutoGlResult {
-  best_eps : Double
-  best_loss : Double
-}
-
 pub struct AutoGraphFeat {
   rw_steps : Int32
 }
 pub fn AutoGraphFeat::new(rw_steps? : Int32) -> Self
 pub fn AutoGraphFeat::transform(Self, @data.GraphData) -> @data.GraphData raise @spec.Refused
 
+pub(all) struct GnnConfig {
+  conv : String
+  jump : String
+  norm : String
+  layers : Int32
+  hidden : Int32
+  eps : Double
+  alpha : Double
+}
+
 pub struct GnnSpace {
   eps_min : Double
   eps_max : Double
   alpha_min : Double
   alpha_max : Double
+  convs : Array[String]
+  jumps : Array[String]
+  norms : Array[String]
+  min_layers : Int32
+  max_layers : Int32
+  min_hidden : Int32
+  max_hidden : Int32
 }
-pub fn GnnSpace::new(eps_min? : Double, eps_max? : Double, alpha_min? : Double, alpha_max? : Double) -> Self
+pub fn GnnSpace::new(eps_min? : Double, eps_max? : Double, alpha_min? : Double, alpha_max? : Double, convs? : Array[String], jumps? : Array[String], norms? : Array[String], min_layers? : Int32, max_layers? : Int32, min_hidden? : Int32, max_hidden? : Int32) -> Self
 
 pub struct GraphEnsemble {
   weights : Array[Double]
 }
 pub fn GraphEnsemble::combine(Self, Array[@spec.Tensor]) -> @spec.Tensor raise @spec.Refused
 pub fn GraphEnsemble::new(Array[Double]) -> Self
+
+pub struct MamlGnn {
+  inner_lr : Double
+  steps : Int32
+  meta_lr : Double
+}
+pub fn MamlGnn::adapt(Self, (@spec.Tensor) -> @spec.Tensor raise @spec.Refused, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn MamlGnn::meta_step(Self, @spec.Tensor, @spec.Tensor) -> @spec.Tensor
+pub fn MamlGnn::new(inner_lr? : Double, steps? : Int32, meta_lr? : Double) -> Self
+
+pub struct ProtoGnn {
+  hops : Int32
+}
+pub fn ProtoGnn::new(hops? : Int32) -> Self
+pub fn ProtoGnn::predict_logits(Self, @data.GraphData, ArrayView[Int32], @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn ProtoGnn::prototypes(Self, @data.GraphData, ArrayView[Int32], ArrayView[Int32], n_ways~ : Int32) -> @spec.Tensor raise @spec.Refused
 
 // Type aliases
 

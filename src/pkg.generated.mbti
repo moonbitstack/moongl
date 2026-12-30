@@ -31,6 +31,8 @@ pub fn distmult_score(ArrayView[Double], ArrayView[Double], ArrayView[Double]) -
 
 pub fn from_pgq(&@moonpgq.Graph, Array[String], label? : String, edge_labels? : Array[String]) -> (@data.GraphData, Array[@moonpgq.Value]) raise @spec.Refused
 
+pub fn from_pgq_hetero(&@moonpgq.Graph, Map[String, Array[String]], edge_labels? : Array[String]) -> (@data.HeteroGraphData, Map[String, Array[@moonpgq.Value]]) raise @spec.Refused
+
 pub fn from_relational(@dataset.RelationalDataset, cutoff_time? : Int64) -> @data.HeteroGraphData raise @spec.Refused
 
 pub fn gl_config_resolve(config? : @data.GlConfig, fanouts? : Array[Int32], max_padded_nodes? : Int32, max_padded_edges? : Int32, pe_steps? : Int32, neg_ratio? : Int32, seed? : UInt64) -> (@data.GlConfig, @moonknob.Provenance) raise @spec.Refused
@@ -42,6 +44,8 @@ pub fn global_add_pool(@spec.Tensor, @data.BatchGraph) -> @spec.Tensor raise @sp
 pub fn global_max_pool(@spec.Tensor, @data.BatchGraph) -> @spec.Tensor raise @spec.Refused
 
 pub fn global_mean_pool(@spec.Tensor, @data.BatchGraph) -> @spec.Tensor raise @spec.Refused
+
+pub fn k_hop_subgraph(@data.GraphData, Int32, hops? : Int32) -> @data.GraphData raise @spec.Refused
 
 pub fn knn_graph_3d(@spec.Tensor, k? : Int32) -> (Array[Int32], Array[Int32]) raise @spec.Refused
 
@@ -79,7 +83,9 @@ pub fn to_hetero_aggr(Array[(String, @data.GraphData)], (@data.GraphData) -> @sp
 
 pub fn transe_score(ArrayView[Double], ArrayView[Double], ArrayView[Double]) -> Double
 
-pub fn tune_gin_eps_pso(@data.GraphData, @spec.Tensor, @spec.Tensor, eps_min? : Double, eps_max? : Double, n_particles? : Int32, max_iter? : Int32, seed? : UInt64) -> @auto.AutoGlResult raise @spec.Refused
+pub fn tune_gnn_arch((@auto.GnnConfig) -> Double, space? : @auto.GnnSpace, n_trials? : Int32, seed? : UInt64) -> (@auto.GnnConfig, Double) raise @spec.Refused
+
+pub fn tune_gnn_motpe((@auto.GnnConfig) -> (Double, Double), space? : @auto.GnnSpace, n_trials? : Int32, seed? : UInt64) -> Array[(@auto.GnnConfig, Double, Double)] raise @spec.Refused
 
 pub fn tune_gnn_tpe_asha((Double, Double) -> Double, space? : @auto.GnnSpace, n_trials? : Int32, seed? : UInt64) -> (Double, Double, Double) raise @spec.Refused
 
@@ -91,8 +97,6 @@ pub fn water_conformers() -> (@data.GeomGraph, @data.GeomGraph) raise @spec.Refu
 
 // Type aliases
 pub using @nn {type AppnpConv}
-
-pub using @auto {type AutoGlResult}
 
 pub using @auto {type AutoGraphFeat}
 
@@ -134,9 +138,13 @@ pub using @nn {type GineConv}
 
 pub using @data {type GlConfig}
 
+pub using @auto {type GnnConfig}
+
 pub using @nn {type GnnExplainer}
 
 pub using @auto {type GnnSpace}
+
+pub using @nn {type GpsGlobalKind}
 
 pub using @nn {type GpsLayer}
 
@@ -149,6 +157,10 @@ pub using @auto {type GraphEnsemble}
 pub using @sample {type GraphEpisode}
 
 pub using @sample {type GraphEpisodicSampler}
+
+pub using @nn {type GraphGps}
+
+pub using @nn {type GraphGpsBlock}
 
 pub using @mp {type GraphLayer}
 
@@ -176,6 +188,8 @@ pub using @nn {type KgeModel}
 
 pub using @sample {type LinkSampler}
 
+pub using @auto {type MamlGnn}
+
 pub using @nn {type MixHopConv}
 
 pub using @sample {type NegativeEdgeSampler}
@@ -193,6 +207,8 @@ pub using @mp {type PnaAggregator}
 pub using @nn {type PnaConv}
 
 pub using @nn {type PoolResult}
+
+pub using @auto {type ProtoGnn}
 
 pub using @nn {type RgcnConv}
 

@@ -2,6 +2,7 @@
 package "moonbitstack/moongl/nn"
 
 import {
+  "moonbitstack/moondl/ssm",
   "moonbitstack/moongl/data",
   "moonbitstack/moongl/mp",
   "moonbitstack/moonjax/spec",
@@ -170,6 +171,13 @@ pub struct GnnExplainer {
 pub fn GnnExplainer::explain_edges(Self, @data.GraphData, @spec.Tensor, @spec.Tensor) -> Array[Double] raise @spec.Refused
 pub fn GnnExplainer::new(steps? : Int32, lr? : Double, size_reg? : Double) -> Self
 
+pub(all) enum GpsGlobalKind {
+  DotProduct
+  Flash
+  Linear
+  Mamba
+}
+
 pub struct GpsLayer {
   local_gcn : GcnConv
   q_lin : @moonbitstack/moondl/nn.Linear
@@ -180,6 +188,35 @@ pub struct GpsLayer {
 pub fn GpsLayer::forward_with_bias(Self, @data.GraphData, @spec.Tensor, attn_bias? : @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 pub fn GpsLayer::new(Int32, seed? : UInt64) -> Self raise @spec.Refused
 pub impl @mp.MessagePassing for GpsLayer
+
+pub struct GraphGps {
+  in_proj : @moonbitstack/moondl/nn.Linear?
+  blocks : Array[GraphGpsBlock]
+  dim : Int32
+  pe_dim : Int32
+}
+pub fn GraphGps::forward(Self, @data.GraphData, @spec.Tensor, pe? : @spec.Tensor, attn_bias? : @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn GraphGps::forward_padded(Self, @data.PaddedBatch, pe? : @spec.Tensor, attn_bias? : @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn GraphGps::new(in_dim~ : Int32, dim~ : Int32, pe_dim? : Int32, layers? : Int32, global_kind? : GpsGlobalKind, local_factory? : (Int32, UInt64) -> &@mp.MessagePassing raise @spec.Refused, seed? : UInt64) -> Self raise @spec.Refused
+pub impl @mp.MessagePassing for GraphGps
+
+pub struct GraphGpsBlock {
+  local_mp : &@mp.MessagePassing
+  global_kind : GpsGlobalKind
+  ln1 : @moonbitstack/moondl/nn.LayerNorm
+  ln2 : @moonbitstack/moondl/nn.LayerNorm
+  q_lin : @moonbitstack/moondl/nn.Linear
+  k_lin : @moonbitstack/moondl/nn.Linear
+  v_lin : @moonbitstack/moondl/nn.Linear
+  o_lin : @moonbitstack/moondl/nn.Linear
+  mamba : @ssm.MambaBlock?
+  ff_gate : @moonbitstack/moondl/nn.Linear
+  ff_up : @moonbitstack/moondl/nn.Linear
+  ff_down : @moonbitstack/moondl/nn.Linear
+  dim : Int32
+}
+pub fn GraphGpsBlock::forward(Self, @data.GraphData, @spec.Tensor, attn_bias? : @spec.Tensor, node_mask? : Array[Double]) -> @spec.Tensor raise @spec.Refused
+pub fn GraphGpsBlock::new(Int32, &@mp.MessagePassing, global_kind? : GpsGlobalKind, ff_mult? : Int32, seed? : UInt64) -> Self raise @spec.Refused
 
 pub struct HanConv {
   node_lin : @moonbitstack/moondl/nn.Linear

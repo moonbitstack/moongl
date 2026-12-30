@@ -49,3 +49,45 @@ test "Wave7 moongl: PaddedBatch, SBM/BA-House/WL, SchNet/DimeNet, DRNL/WLKernel,
   let hsum = @nn.to_hetero_aggr([("r0", g1), ("r1", g1)], g => g.x)
   assert_eq(hsum.shape(), g1.x.shape())
 }
+
+///|
+test "GraphGps supports DotProduct/Flash/Linear/Mamba, PE fusion and PaddedBatch" {
+  let (g, _) = @data.sbm_graph(3, n_blocks=2, feat_dim=4)
+  let rwse = @data.random_walk_se(g, steps=2)
+  let bias = @data.spd_pe(g)
+  for
+    kind in [
+      @nn.GpsGlobalKind::DotProduct,
+      @nn.GpsGlobalKind::Flash,
+      @nn.GpsGlobalKind::Linear,
+      @nn.GpsGlobalKind::Mamba,
+    ] {
+    let gps = @nn.GraphGps::new(
+      in_dim=4,
+      dim=4,
+      pe_dim=2,
+      layers=2,
+      global_kind=kind,
+      seed=13UL,
+    )
+    let out = gps.forward(g, g.x, pe=rwse, attn_bias=bias)
+    assert_eq(out.shape(), [6, 4])
+  }
+  // Verify padded dummy nodes remain strictly zeroed.
+  let pb = @data.pad_graphs([g], n_node=10, n_edge=40)
+  let gps_pad = @nn.GraphGps::new(
+    in_dim=4,
+    dim=4,
+    layers=1,
+    global_kind=@nn.GpsGlobalKind::DotProduct,
+    seed=19UL,
+  )
+  let out_pad = gps_pad.forward_padded(pb)
+  assert_eq(out_pad.shape(), [10, 4])
+  let vals = out_pad.to_doubles()
+  for i = 6; i < 10; i = i + 1 {
+    for j = 0; j < 4; j = j + 1 {
+      assert_true(vals[i * 4 + j].abs() < 1.0e-12)
+    }
+  }
+}

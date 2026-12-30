@@ -5,6 +5,7 @@ pub using @spec {type Tensor}
 pub using @data {
   batch_graph_collate,
   from_pgq,
+  from_pgq_hetero,
   from_relational,
   gl_config_resolve,
   gl_config_schema,
@@ -83,7 +84,10 @@ pub using @nn {
   type GinConv,
   type GineConv,
   type GnnExplainer,
+  type GpsGlobalKind,
   type GpsLayer,
+  type GraphGps,
+  type GraphGpsBlock,
   type HanConv,
   type HgtConv,
   type HyperAttn,
@@ -111,13 +115,17 @@ pub using @nn {
 
 ///|
 pub using @auto {
+  k_hop_subgraph,
   maml_gnn_adapt,
   proto_gnn_logits,
   reptile_gnn_update,
-  tune_gin_eps_pso,
+  tune_gnn_arch,
+  tune_gnn_motpe,
   tune_gnn_tpe_asha,
-  type AutoGlResult,
   type AutoGraphFeat,
+  type GnnConfig,
   type GnnSpace,
   type GraphEnsemble,
+  type MamlGnn,
+  type ProtoGnn,
 }

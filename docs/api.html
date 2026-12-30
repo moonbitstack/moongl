@@ -77,7 +77,7 @@
     <div class="api-sticky">
       <div class="api-tools">
         <input id="api-filter" type="search" placeholder="Filter by name or signature…" aria-label="Filter API entries" autocomplete="off">
-        <span id="api-count">346 entries</span>
+        <span id="api-count">373 entries</span>
       </div>
       <div class="api-pills" role="group" aria-label="Filter by package">
         <button class="api-pill on" type="button" data-filter-pkg="" aria-pressed="true">All</button>
@@ -95,7 +95,7 @@
   <div class="api-pkg-head">
     <h2>moonbitstack/moongl</h2>
     <p class="role">Umbrella package: re-exports the graph containers, message-passing trait, GNN layers, samplers and AutoGL helpers.</p>
-    <span class="count">102 entries</span>
+    <span class="count">110 entries</span>
   </div>
   <article class="api-item" id="moongl-batch-graph-collate" data-name="batch_graph_collate">
     <span class="api-kind">fn</span>
@@ -134,6 +134,11 @@
     <pre class="api-sig">pub fn from_pgq(&amp;@moonpgq.Graph, Array[String], label? : String, edge_labels? : Array[String]) -&gt; (@data.GraphData, Array[@moonpgq.Value]) raise @spec.Refused</pre>
     <p class="api-doc">Extracts a <code>GraphData</code> (dense node feature tensor + directed edge index) from any <code>&amp;@moonpgq.Graph</code> property graph, returning <code>(graph_data, vertex_ids)</code>.</p>
   </article>
+  <article class="api-item" id="moongl-from-pgq-hetero" data-name="from_pgq_hetero">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn from_pgq_hetero(&amp;@moonpgq.Graph, Map[String, Array[String]], edge_labels? : Array[String]) -&gt; (@data.HeteroGraphData, Map[String, Array[@moonpgq.Value]]) raise @spec.Refused</pre>
+    <p class="api-doc">Extracts a <code>HeteroGraphData</code> with multiple node labels and edge relations from any <code>&amp;@moonpgq.Graph</code> property graph, returning <code>(hetero_graph, vertex_ids_by_label)</code>.</p>
+  </article>
   <article class="api-item" id="moongl-from-relational" data-name="from_relational">
     <span class="api-kind">fn</span>
     <pre class="api-sig">pub fn from_relational(@dataset.RelationalDataset, cutoff_time? : Int64) -&gt; @data.HeteroGraphData raise @spec.Refused</pre>
@@ -163,6 +168,11 @@
     <span class="api-kind">fn</span>
     <pre class="api-sig">pub fn global_mean_pool(@spec.Tensor, @data.BatchGraph) -&gt; @spec.Tensor raise @spec.Refused</pre>
     <p class="api-doc">Global mean pooling over a <code>BatchGraph</code>.</p>
+  </article>
+  <article class="api-item" id="moongl-k-hop-subgraph" data-name="k_hop_subgraph">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn k_hop_subgraph(@data.GraphData, Int32, hops? : Int32) -&gt; @data.GraphData raise @spec.Refused</pre>
+    <p class="api-doc">Extracts the local <code>hops</code>-hop induced subgraph centered at <code>seed</code>, remapping retained node IDs to <code>[0, sub_num_nodes)</code>.</p>
   </article>
   <article class="api-item" id="moongl-knn-graph-3d" data-name="knn_graph_3d">
     <span class="api-kind">fn</span>
@@ -251,10 +261,15 @@
     <pre class="api-sig">pub fn transe_score(ArrayView[Double], ArrayView[Double], ArrayView[Double]) -&gt; Double</pre>
     <p class="api-doc">Knowledge-graph embedding scorers: <code>TransE</code>, <code>DistMult</code>, <code>ComplEx</code>, <code>RotatE</code>.</p>
   </article>
-  <article class="api-item" id="moongl-tune-gin-eps-pso" data-name="tune_gin_eps_pso">
+  <article class="api-item" id="moongl-tune-gnn-arch" data-name="tune_gnn_arch">
     <span class="api-kind">fn</span>
-    <pre class="api-sig">pub fn tune_gin_eps_pso(@data.GraphData, @spec.Tensor, @spec.Tensor, eps_min? : Double, eps_max? : Double, n_particles? : Int32, max_iter? : Int32, seed? : UInt64) -&gt; @auto.AutoGlResult raise @spec.Refused</pre>
-    <p class="api-doc">Tunes <code>GinConv</code> <code>eps</code> in <code>[eps_min, eps_max]</code> minimizing MSE against <code>target</code> using <code>@swarm.solve_pso</code>.</p>
+    <pre class="api-sig">pub fn tune_gnn_arch((@auto.GnnConfig) -&gt; Double, space? : @auto.GnnSpace, n_trials? : Int32, seed? : UInt64) -&gt; (@auto.GnnConfig, Double) raise @spec.Refused</pre>
+    <p class="api-doc">Searches full <code>GnnConfig</code> (conv family, jump mode, norm, depth, hidden dim, <code>eps</code>, <code>alpha</code>) via <code>@moonopt/bo.TpeOptimizer</code> and <code>@moonopt/bo.AshaScheduler</code>.</p>
+  </article>
+  <article class="api-item" id="moongl-tune-gnn-motpe" data-name="tune_gnn_motpe">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn tune_gnn_motpe((@auto.GnnConfig) -&gt; (Double, Double), space? : @auto.GnnSpace, n_trials? : Int32, seed? : UInt64) -&gt; Array[(@auto.GnnConfig, Double, Double)] raise @spec.Refused</pre>
+    <p class="api-doc">Multi-objective GNN architecture search (e.g. <code>(loss, cost)</code>) delegating to <code>@moonopt/bo.MotpeOptimizer</code> and returning all evaluated <code>(config, obj0, obj1)</code> trials.</p>
   </article>
   <article class="api-item" id="moongl-tune-gnn-tpe-asha" data-name="tune_gnn_tpe_asha">
     <span class="api-kind">fn</span>
@@ -270,11 +285,6 @@
     <span class="api-kind">using</span>
     <pre class="api-sig">pub using @nn { type AppnpConv }</pre>
     <p class="api-doc">APPNP personalized PageRank teleportation propagation.</p>
-  </article>
-  <article class="api-item" id="moongl-autoglresult" data-name="autoglresult">
-    <span class="api-kind">using</span>
-    <pre class="api-sig">pub using @auto { type AutoGlResult }</pre>
-    <p class="api-doc">Result of AutoGL <code>GinConv</code> epsilon hyperparameter tuning via <code>@swarm.solve_pso</code>.</p>
   </article>
   <article class="api-item" id="moongl-autographfeat" data-name="autographfeat">
     <span class="api-kind">using</span>
@@ -376,6 +386,11 @@
     <pre class="api-sig">pub using @data { type GlConfig }</pre>
     <p class="api-doc">Unified graph learning configuration merged via <code>@moonknob</code> (<code>Preset &lt; GlConfig &lt; Flat</code>).</p>
   </article>
+  <article class="api-item" id="moongl-gnnconfig" data-name="gnnconfig">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @auto { type GnnConfig }</pre>
+    <p class="api-doc">Sampled GNN architecture and hyperparameter configuration from <code>GnnSpace</code>.</p>
+  </article>
   <article class="api-item" id="moongl-gnnexplainer" data-name="gnnexplainer">
     <span class="api-kind">using</span>
     <pre class="api-sig">pub using @nn { type GnnExplainer }</pre>
@@ -384,7 +399,12 @@
   <article class="api-item" id="moongl-gnnspace" data-name="gnnspace">
     <span class="api-kind">using</span>
     <pre class="api-sig">pub using @auto { type GnnSpace }</pre>
-    <p class="api-doc">Search space descriptor for <code>tune_gnn_tpe_asha</code>.</p>
+    <p class="api-doc">Architectural and hyperparameter search space for AutoGL tuning via <code>@moonopt/bo</code> Ask-Tell optimizers (<code>TpeOptimizer</code>, <code>MotpeOptimizer</code>, <code>AshaScheduler</code>).</p>
+  </article>
+  <article class="api-item" id="moongl-gpsglobalkind" data-name="gpsglobalkind">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type GpsGlobalKind }</pre>
+    <p class="api-doc">Global sequence/attention branch backend selector for <code>GraphGpsBlock</code>.</p>
   </article>
   <article class="api-item" id="moongl-gpslayer" data-name="gpslayer">
     <span class="api-kind">using</span>
@@ -414,6 +434,16 @@
   <article class="api-item" id="moongl-graphepisodicsampler" data-name="graphepisodicsampler">
     <span class="api-kind">using</span>
     <pre class="api-sig">pub using @sample { type GraphEpisodicSampler }</pre>
+  </article>
+  <article class="api-item" id="moongl-graphgps" data-name="graphgps">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type GraphGps }</pre>
+    <p class="api-doc">Multi-layer GraphGPS network fusing optional <code>LapPE</code>/<code>RWSE</code> positional/structural encodings with stacked <code>GraphGpsBlock</code> layers, supporting both dynamic graphs and static-shape <code>PaddedBatch</code> inputs.</p>
+  </article>
+  <article class="api-item" id="moongl-graphgpsblock" data-name="graphgpsblock">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type GraphGpsBlock }</pre>
+    <p class="api-doc">Single Pre-Norm GraphGPS block pairing an arbitrary pluggable local <code>&amp;@mp.MessagePassing</code> operator with a selectable global attention/SSM branch (<code>DotProduct</code> with optional <code>Graphormer</code> spatial bias, <code>Flash</code>, <code>Linear</code>, or <code>Mamba</code>) and a SwiGLU feed-forward residual network.</p>
   </article>
   <article class="api-item" id="moongl-graphlayer" data-name="graphlayer">
     <span class="api-kind">using</span>
@@ -478,6 +508,11 @@
     <pre class="api-sig">pub using @sample { type LinkSampler }</pre>
     <p class="api-doc">Leak-free link prediction sampler: strips all target supervision edges (both directions) from the message-passing graph so models cannot cheat via direct self-shortcuts.</p>
   </article>
+  <article class="api-item" id="moongl-mamlgnn" data-name="mamlgnn">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @auto { type MamlGnn }</pre>
+    <p class="api-doc">First-order / Reptile meta-learner for GNN tasks delegating inner adaptation and outer updates directly to <code>@moondl/auto.{maml_adapt, reptile_update}</code>.</p>
+  </article>
   <article class="api-item" id="moongl-mixhopconv" data-name="mixhopconv">
     <span class="api-kind">using</span>
     <pre class="api-sig">pub using @nn { type MixHopConv }</pre>
@@ -522,6 +557,11 @@
     <span class="api-kind">using</span>
     <pre class="api-sig">pub using @nn { type PoolResult }</pre>
     <p class="api-doc">Result of node-dropping pooling layers (<code>TopKPool</code>, <code>SagPool</code>).</p>
+  </article>
+  <article class="api-item" id="moongl-protognn" data-name="protognn">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @auto { type ProtoGnn }</pre>
+    <p class="api-doc">Local <code>k</code>-hop induced subgraph prototypical few-shot classifier (<code>G-Meta</code>), delegating distance logits directly to <code>@moondl/auto.proto_logits</code>.</p>
   </article>
   <article class="api-item" id="moongl-rgcnconv" data-name="rgcnconv">
     <span class="api-kind">using</span>
@@ -601,7 +641,7 @@
   <div class="api-pkg-head">
     <h2>moonbitstack/moongl/data</h2>
     <p class="role">Graph containers (CSR/COO, heterogeneous, hypergraph, temporal, geometric, padded batches), positional encodings, datasets and link metrics.</p>
-    <span class="count">48 entries</span>
+    <span class="count">49 entries</span>
   </div>
   <article class="api-item" id="data-ba-house-motif" data-name="ba_house_motif">
     <span class="api-kind">fn</span>
@@ -617,6 +657,11 @@
     <span class="api-kind">fn</span>
     <pre class="api-sig">pub fn from_pgq(&amp;@moonpgq.Graph, Array[String], label? : String, edge_labels? : Array[String]) -&gt; (GraphData, Array[@moonpgq.Value]) raise @spec.Refused</pre>
     <p class="api-doc">Extracts a <code>GraphData</code> (dense node feature tensor + directed edge index) from any <code>&amp;@moonpgq.Graph</code> property graph, returning <code>(graph_data, vertex_ids)</code>.</p>
+  </article>
+  <article class="api-item" id="data-from-pgq-hetero" data-name="from_pgq_hetero">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn from_pgq_hetero(&amp;@moonpgq.Graph, Map[String, Array[String]], edge_labels? : Array[String]) -&gt; (HeteroGraphData, Map[String, Array[@moonpgq.Value]]) raise @spec.Refused</pre>
+    <p class="api-doc">Extracts a <code>HeteroGraphData</code> with multiple node labels and edge relations from any <code>&amp;@moonpgq.Graph</code> property graph, returning <code>(hetero_graph, vertex_ids_by_label)</code>.</p>
   </article>
   <article class="api-item" id="data-from-relational" data-name="from_relational">
     <span class="api-kind">fn</span>
@@ -1134,7 +1179,7 @@
   <div class="api-pkg-head">
     <h2>moonbitstack/moongl/nn</h2>
     <p class="role">The GNN layer zoo: GCN family, SAGE, GAT/GATv2, GIN/GINE, PNA, hypergraph, relational, HGT, GPS, 3D equivariant and pooling layers, KG scorers and GnnExplainer.</p>
-    <span class="count">123 entries</span>
+    <span class="count">131 entries</span>
   </div>
   <article class="api-item" id="nn-complex-score" data-name="complex_score">
     <span class="api-kind">fn</span>
@@ -1472,6 +1517,16 @@
     <span class="api-kind">fn</span>
     <pre class="api-sig">pub fn GnnExplainer::new(steps? : Int32, lr? : Double, size_reg? : Double) -&gt; Self</pre>
   </article>
+  <article class="api-item" id="nn-gpsglobalkind" data-name="gpsglobalkind">
+    <span class="api-kind">enum</span>
+    <pre class="api-sig">pub(all) enum GpsGlobalKind {
+  DotProduct
+  Flash
+  Linear
+  Mamba
+}</pre>
+    <p class="api-doc">Global sequence/attention branch backend selector for <code>GraphGpsBlock</code>.</p>
+  </article>
   <article class="api-item" id="nn-gpslayer" data-name="gpslayer">
     <span class="api-kind">struct</span>
     <pre class="api-sig">pub struct GpsLayer {
@@ -1491,6 +1546,56 @@
   <article class="api-item" id="nn-gpslayer-new" data-name="gpslayer::new">
     <span class="api-kind">fn</span>
     <pre class="api-sig">pub fn GpsLayer::new(Int32, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-graphgps" data-name="graphgps">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct GraphGps {
+  in_proj : @moonbitstack/moondl/nn.Linear?
+  blocks : Array[GraphGpsBlock]
+  dim : Int32
+  pe_dim : Int32
+}</pre>
+    <p class="api-doc">Multi-layer GraphGPS network fusing optional <code>LapPE</code>/<code>RWSE</code> positional/structural encodings with stacked <code>GraphGpsBlock</code> layers, supporting both dynamic graphs and static-shape <code>PaddedBatch</code> inputs.</p>
+  </article>
+  <article class="api-item" id="nn-graphgps-forward" data-name="graphgps::forward">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn GraphGps::forward(Self, @data.GraphData, @spec.Tensor, pe? : @spec.Tensor, attn_bias? : @spec.Tensor) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-graphgps-forward-padded" data-name="graphgps::forward_padded">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn GraphGps::forward_padded(Self, @data.PaddedBatch, pe? : @spec.Tensor, attn_bias? : @spec.Tensor) -&gt; @spec.Tensor raise @spec.Refused</pre>
+    <p class="api-doc">Static-shape <code>PaddedBatch</code> forward pass zeroing dummy nodes and masking them out of attention scores so padded slots never contaminate real node states.</p>
+  </article>
+  <article class="api-item" id="nn-graphgps-new" data-name="graphgps::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn GraphGps::new(in_dim~ : Int32, dim~ : Int32, pe_dim? : Int32, layers? : Int32, global_kind? : GpsGlobalKind, local_factory? : (Int32, UInt64) -&gt; &amp;@mp.MessagePassing raise @spec.Refused, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-graphgpsblock" data-name="graphgpsblock">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct GraphGpsBlock {
+  local_mp : &amp;@mp.MessagePassing
+  global_kind : GpsGlobalKind
+  ln1 : @moonbitstack/moondl/nn.LayerNorm
+  ln2 : @moonbitstack/moondl/nn.LayerNorm
+  q_lin : @moonbitstack/moondl/nn.Linear
+  k_lin : @moonbitstack/moondl/nn.Linear
+  v_lin : @moonbitstack/moondl/nn.Linear
+  o_lin : @moonbitstack/moondl/nn.Linear
+  mamba : @ssm.MambaBlock?
+  ff_gate : @moonbitstack/moondl/nn.Linear
+  ff_up : @moonbitstack/moondl/nn.Linear
+  ff_down : @moonbitstack/moondl/nn.Linear
+  dim : Int32
+}</pre>
+    <p class="api-doc">Single Pre-Norm GraphGPS block pairing an arbitrary pluggable local <code>&amp;@mp.MessagePassing</code> operator with a selectable global attention/SSM branch (<code>DotProduct</code> with optional <code>Graphormer</code> spatial bias, <code>Flash</code>, <code>Linear</code>, or <code>Mamba</code>) and a SwiGLU feed-forward residual network.</p>
+  </article>
+  <article class="api-item" id="nn-graphgpsblock-forward" data-name="graphgpsblock::forward">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn GraphGpsBlock::forward(Self, @data.GraphData, @spec.Tensor, attn_bias? : @spec.Tensor, node_mask? : Array[Double]) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-graphgpsblock-new" data-name="graphgpsblock::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn GraphGpsBlock::new(Int32, &amp;@mp.MessagePassing, global_kind? : GpsGlobalKind, ff_mult? : Int32, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
   </article>
   <article class="api-item" id="nn-hanconv" data-name="hanconv">
     <span class="api-kind">struct</span>
@@ -1837,8 +1942,13 @@
   <div class="api-pkg-head">
     <h2>moonbitstack/moongl/auto</h2>
     <p class="role">AutoGL helpers: feature selection, GIN epsilon PSO, TPE-ASHA tuning, ensemble and few-shot meta-learning.</p>
-    <span class="count">14 entries</span>
+    <span class="count">24 entries</span>
   </div>
+  <article class="api-item" id="auto-k-hop-subgraph" data-name="k_hop_subgraph">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn k_hop_subgraph(@data.GraphData, Int32, hops? : Int32) -&gt; @data.GraphData raise @spec.Refused</pre>
+    <p class="api-doc">Extracts the local <code>hops</code>-hop induced subgraph centered at <code>seed</code>, remapping retained node IDs to <code>[0, sub_num_nodes)</code>.</p>
+  </article>
   <article class="api-item" id="auto-maml-gnn-adapt" data-name="maml_gnn_adapt">
     <span class="api-kind">fn</span>
     <pre class="api-sig">pub fn maml_gnn_adapt((@spec.Tensor) -&gt; @spec.Tensor raise @spec.Refused, @spec.Tensor, inner_lr? : Double, steps? : Int32) -&gt; @spec.Tensor raise @spec.Refused</pre>
@@ -1854,23 +1964,20 @@
     <pre class="api-sig">pub fn reptile_gnn_update(@spec.Tensor, @spec.Tensor, meta_lr? : Double) -&gt; @spec.Tensor</pre>
     <p class="api-doc">Reptile outer-loop parameter update delegating directly to <code>@moondl/auto.reptile_update</code>.</p>
   </article>
-  <article class="api-item" id="auto-tune-gin-eps-pso" data-name="tune_gin_eps_pso">
+  <article class="api-item" id="auto-tune-gnn-arch" data-name="tune_gnn_arch">
     <span class="api-kind">fn</span>
-    <pre class="api-sig">pub fn tune_gin_eps_pso(@data.GraphData, @spec.Tensor, @spec.Tensor, eps_min? : Double, eps_max? : Double, n_particles? : Int32, max_iter? : Int32, seed? : UInt64) -&gt; AutoGlResult raise @spec.Refused</pre>
-    <p class="api-doc">Tunes <code>GinConv</code> <code>eps</code> in <code>[eps_min, eps_max]</code> minimizing MSE against <code>target</code> using <code>@swarm.solve_pso</code>.</p>
+    <pre class="api-sig">pub fn tune_gnn_arch((GnnConfig) -&gt; Double, space? : GnnSpace, n_trials? : Int32, seed? : UInt64) -&gt; (GnnConfig, Double) raise @spec.Refused</pre>
+    <p class="api-doc">Searches full <code>GnnConfig</code> (conv family, jump mode, norm, depth, hidden dim, <code>eps</code>, <code>alpha</code>) via <code>@moonopt/bo.TpeOptimizer</code> and <code>@moonopt/bo.AshaScheduler</code>.</p>
+  </article>
+  <article class="api-item" id="auto-tune-gnn-motpe" data-name="tune_gnn_motpe">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn tune_gnn_motpe((GnnConfig) -&gt; (Double, Double), space? : GnnSpace, n_trials? : Int32, seed? : UInt64) -&gt; Array[(GnnConfig, Double, Double)] raise @spec.Refused</pre>
+    <p class="api-doc">Multi-objective GNN architecture search (e.g. <code>(loss, cost)</code>) delegating to <code>@moonopt/bo.MotpeOptimizer</code> and returning all evaluated <code>(config, obj0, obj1)</code> trials.</p>
   </article>
   <article class="api-item" id="auto-tune-gnn-tpe-asha" data-name="tune_gnn_tpe_asha">
     <span class="api-kind">fn</span>
     <pre class="api-sig">pub fn tune_gnn_tpe_asha((Double, Double) -&gt; Double, space? : GnnSpace, n_trials? : Int32, seed? : UInt64) -&gt; (Double, Double, Double) raise @spec.Refused</pre>
     <p class="api-doc">Tunes <code>(eps, alpha)</code> using <code>@moonopt/bo.TpeOptimizer</code> paired with <code>@moonopt/bo.AshaScheduler</code>.</p>
-  </article>
-  <article class="api-item" id="auto-autoglresult" data-name="autoglresult">
-    <span class="api-kind">struct</span>
-    <pre class="api-sig">pub(all) struct AutoGlResult {
-  best_eps : Double
-  best_loss : Double
-}</pre>
-    <p class="api-doc">Result of AutoGL <code>GinConv</code> epsilon hyperparameter tuning via <code>@swarm.solve_pso</code>.</p>
   </article>
   <article class="api-item" id="auto-autographfeat" data-name="autographfeat">
     <span class="api-kind">struct</span>
@@ -1887,6 +1994,19 @@
     <span class="api-kind">fn</span>
     <pre class="api-sig">pub fn AutoGraphFeat::transform(Self, @data.GraphData) -&gt; @data.GraphData raise @spec.Refused</pre>
   </article>
+  <article class="api-item" id="auto-gnnconfig" data-name="gnnconfig">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub(all) struct GnnConfig {
+  conv : String
+  jump : String
+  norm : String
+  layers : Int32
+  hidden : Int32
+  eps : Double
+  alpha : Double
+}</pre>
+    <p class="api-doc">Sampled GNN architecture and hyperparameter configuration from <code>GnnSpace</code>.</p>
+  </article>
   <article class="api-item" id="auto-gnnspace" data-name="gnnspace">
     <span class="api-kind">struct</span>
     <pre class="api-sig">pub struct GnnSpace {
@@ -1894,12 +2014,19 @@
   eps_max : Double
   alpha_min : Double
   alpha_max : Double
+  convs : Array[String]
+  jumps : Array[String]
+  norms : Array[String]
+  min_layers : Int32
+  max_layers : Int32
+  min_hidden : Int32
+  max_hidden : Int32
 }</pre>
-    <p class="api-doc">Search space descriptor for <code>tune_gnn_tpe_asha</code>.</p>
+    <p class="api-doc">Architectural and hyperparameter search space for AutoGL tuning via <code>@moonopt/bo</code> Ask-Tell optimizers (<code>TpeOptimizer</code>, <code>MotpeOptimizer</code>, <code>AshaScheduler</code>).</p>
   </article>
   <article class="api-item" id="auto-gnnspace-new" data-name="gnnspace::new">
     <span class="api-kind">fn</span>
-    <pre class="api-sig">pub fn GnnSpace::new(eps_min? : Double, eps_max? : Double, alpha_min? : Double, alpha_max? : Double) -&gt; Self</pre>
+    <pre class="api-sig">pub fn GnnSpace::new(eps_min? : Double, eps_max? : Double, alpha_min? : Double, alpha_max? : Double, convs? : Array[String], jumps? : Array[String], norms? : Array[String], min_layers? : Int32, max_layers? : Int32, min_hidden? : Int32, max_hidden? : Int32) -&gt; Self</pre>
   </article>
   <article class="api-item" id="auto-graphensemble" data-name="graphensemble">
     <span class="api-kind">struct</span>
@@ -1915,6 +2042,48 @@
   <article class="api-item" id="auto-graphensemble-new" data-name="graphensemble::new">
     <span class="api-kind">fn</span>
     <pre class="api-sig">pub fn GraphEnsemble::new(Array[Double]) -&gt; Self</pre>
+  </article>
+  <article class="api-item" id="auto-mamlgnn" data-name="mamlgnn">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct MamlGnn {
+  inner_lr : Double
+  steps : Int32
+  meta_lr : Double
+}</pre>
+    <p class="api-doc">First-order / Reptile meta-learner for GNN tasks delegating inner adaptation and outer updates directly to <code>@moondl/auto.{maml_adapt, reptile_update}</code>.</p>
+  </article>
+  <article class="api-item" id="auto-mamlgnn-adapt" data-name="mamlgnn::adapt">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn MamlGnn::adapt(Self, (@spec.Tensor) -&gt; @spec.Tensor raise @spec.Refused, @spec.Tensor) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="auto-mamlgnn-meta-step" data-name="mamlgnn::meta_step">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn MamlGnn::meta_step(Self, @spec.Tensor, @spec.Tensor) -&gt; @spec.Tensor</pre>
+  </article>
+  <article class="api-item" id="auto-mamlgnn-new" data-name="mamlgnn::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn MamlGnn::new(inner_lr? : Double, steps? : Int32, meta_lr? : Double) -&gt; Self</pre>
+  </article>
+  <article class="api-item" id="auto-protognn" data-name="protognn">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct ProtoGnn {
+  hops : Int32
+}</pre>
+    <p class="api-doc">Local <code>k</code>-hop induced subgraph prototypical few-shot classifier (<code>G-Meta</code>), delegating distance logits directly to <code>@moondl/auto.proto_logits</code>.</p>
+  </article>
+  <article class="api-item" id="auto-protognn-new" data-name="protognn::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn ProtoGnn::new(hops? : Int32) -&gt; Self</pre>
+  </article>
+  <article class="api-item" id="auto-protognn-predict-logits" data-name="protognn::predict_logits">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn ProtoGnn::predict_logits(Self, @data.GraphData, ArrayView[Int32], @spec.Tensor) -&gt; @spec.Tensor raise @spec.Refused</pre>
+    <p class="api-doc">Embeds query node <code>hops</code>-hop subgraphs and scores them against <code>prototypes</code> via <code>@moondl/auto.proto_logits</code>.</p>
+  </article>
+  <article class="api-item" id="auto-protognn-prototypes" data-name="protognn::prototypes">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn ProtoGnn::prototypes(Self, @data.GraphData, ArrayView[Int32], ArrayView[Int32], n_ways~ : Int32) -&gt; @spec.Tensor raise @spec.Refused</pre>
+    <p class="api-doc">Computes <code>[n_ways, feat_dim]</code> class prototypes from support node subgraphs.</p>
   </article>
 </section>
 <section class="api-pkg" id="laws" data-pkg="moonbitstack/moongl/laws">
