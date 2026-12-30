@@ -209,19 +209,16 @@
       </section>
 
       <section id="autogl">
-        <h2><span class="num">06</span>AutoGL: tuning the GIN epsilon</h2>
-        <p class="prose"><code>tune_gin_eps_pso</code> in the <code>auto</code> package, re-exported from the root, searches <code>eps</code> over an interval by minimising the mean squared error against a target tensor, using particle swarm optimisation. The same package adds <code>AutoGraphFeat</code>, <code>GnnSpace</code>, <code>tune_gnn_tpe_asha</code>, <code>GraphEnsemble</code> and few-shot meta-learning.</p>
+        <h2><span class="num">06</span>AutoGL: tuning GNN hyperparameters</h2>
+        <p class="prose"><code>tune_gnn_tpe_asha</code> in the <code>auto</code> package, re-exported from the root, searches learning rate and dropout over a <code>GnnSpace</code> with TPE + ASHA. The same package adds <code>AutoGraphFeat</code>, <code>tune_gnn_arch</code>, <code>tune_gnn_motpe</code>, <code>GraphEnsemble</code> and few-shot meta-learning.</p>
         <pre data-lang="mbt"><code>test "guide autogl" {
-  let g = @moongl.GraphData::new(
-    3,
-    [0, 1],
-    [1, 2],
-    @moongl.Tensor::ones([3, 2]),
+  let (lr, drop, _score) = @moongl.tune_gnn_tpe_asha(
+    fn(lr : Double, drop : Double) -> Double {
+      1.0 - (lr - 0.01) * (lr - 0.01) - (drop - 0.2) * (drop - 0.2)
+    },
+    n_trials=6,
   )
-  let w = @moongl.Tensor::ones([2, 2])
-  let target = @moongl.Tensor::ones([3, 2])
-  let result = @moongl.tune_gin_eps_pso(g, w, target, max_iter=3)
-  let in_range = result.best_eps >= -0.5 &amp;&amp; result.best_eps &lt;= 2.0
+  let in_range = lr &gt; 0.0 &amp;&amp; drop &gt;= 0.0
   assert_true(in_range)
   println(in_range)
 }</code></pre>
