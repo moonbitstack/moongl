@@ -18,7 +18,19 @@ pub fn fanout_bounded(Int32, Int32) -> Int32
 
 pub fn hyperedge_index_valid(Int32, Int32) -> Int32
 
+pub fn law_bucket_index_bounded(Int32, Int32) -> Int32
+
+pub fn law_bucket_quota_covers_real(Int32, Int32) -> Int32
+
+pub fn law_fagcn_weight_unit_bound(Int32) -> Int32
+
+pub fn law_gl_config_max_nodes_positive(Int32) -> Bool
+
+pub fn law_link_sampler_edge_upper_bound(Int32, Int32) -> Int32
+
 pub fn law_padded_graph_quota_exact(Int32, Int32) -> Int32
+
+pub fn law_rgcn_basis_bounded(Int32, Int32) -> Int32
 
 pub fn law_temp_sampler_no_future(Int64, Int64) -> Bool
 

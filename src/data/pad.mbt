@@ -89,18 +89,30 @@ pub fn unpad_preds(
 
 ///|
 /// Deterministic Stochastic Block Model synthetic graph generator (`sbm_graph`).
+/// Set `p_in < p_out` to construct heterophilic graphs.
 pub fn sbm_graph(
   nodes_per_block : Int32,
   n_blocks~ : Int32 = 2,
   feat_dim~ : Int32 = 4,
+  p_in~ : Double = 1.0,
+  p_out~ : Double = 0.0,
+  seed~ : UInt64 = 42UL,
 ) -> (GraphData, Array[Int32]) raise @jax_spec.Refused {
   let n = nodes_per_block * n_blocks
   let src : Array[Int32] = []
   let dst : Array[Int32] = []
   let labels = Array::makei(n, i => i / nodes_per_block)
+  let mut st = seed ^ 0x9E3779B97F4A7C15UL
+  fn next_u01() -> Double {
+    st = (st ^ (st >> 12)) * 0xBF58476D1CE4E5B9UL
+    st = (st ^ (st >> 25)) * 0x94D049BB133111EBUL
+    st = st ^ (st >> 27)
+    (st & 0xFFFFFFUL).to_double() / 16777216.0
+  }
   for i = 0; i < n; i = i + 1 {
     for j = i + 1; j < n; j = j + 1 {
-      if labels[i] == labels[j] {
+      let prob = if labels[i] == labels[j] { p_in } else { p_out }
+      if next_u01() < prob {
         src.push(i)
         dst.push(j)
         src.push(j)
@@ -108,14 +120,16 @@ pub fn sbm_graph(
       }
     }
   }
-  // Single bridge edge across adjacent blocks for connectivity.
-  for b = 0; b + 1 < n_blocks; b = b + 1 {
-    let u = b * nodes_per_block
-    let v = (b + 1) * nodes_per_block
-    src.push(u)
-    dst.push(v)
-    src.push(v)
-    dst.push(u)
+  // Ensure adjacent blocks remain connected when p_out is zero.
+  if p_out <= 0.0 {
+    for b = 0; b + 1 < n_blocks; b = b + 1 {
+      let u = b * nodes_per_block
+      let v = (b + 1) * nodes_per_block
+      src.push(u)
+      dst.push(v)
+      src.push(v)
+      dst.push(u)
+    }
   }
   let feats = Array::makei(n * feat_dim, idx => {
     let node = idx / feat_dim

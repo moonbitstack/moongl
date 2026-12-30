@@ -26,6 +26,92 @@ pub fn global_max_pool(
 }
 
 ///|
+/// Permutation-invariant iterative attention readout (`Set2Set` style) over node matrix `[N, D]`.
+pub fn set2set_pool(
+  node_feats : @jax_spec.Tensor,
+  steps~ : Int32 = 2,
+) -> @jax_spec.Tensor raise @jax_spec.Refused {
+  let sh = node_feats.shape()
+  if sh.length() != 2 {
+    raise @jax_spec.RankMismatch("set2set_pool expects 2D [N, D]")
+  }
+  let (n, d) = (sh[0], sh[1])
+  let mut q = node_feats.mean(axis=0).reshape([1, d])
+  let mut r = @jax_spec.Tensor::zeros([1, d])
+  for _s = 0; _s < steps; _s = _s + 1 {
+    let scores = node_feats.matmul(q.transpose()).reshape([n])
+    let sdata = scores.to_doubles()
+    let mut mx = sdata[0]
+    for v in sdata {
+      if v > mx {
+        mx = v
+      }
+    }
+    let exps = sdata.map(v => @math.exp(v - mx))
+    let mut sum_e = 0.0
+    for e in exps {
+      sum_e += e
+    }
+    let w = @jax_spec.Tensor::from_array(exps.map(e => e / sum_e), shape=[1, n])
+    r = w.matmul(node_feats)
+    q = (q + r) * @jax_spec.Tensor::scalar(0.5)
+  }
+  @jax_spec.concat([q, r], axis=1)
+}
+
+///|
+pub(all) enum JkMode {
+  Concat
+  Max
+  Mean
+}
+
+///|
+/// Jumping Knowledge multi-layer representation aggregator.
+pub struct JumpingKnowledge {
+  mode : JkMode
+}
+
+///|
+pub fn JumpingKnowledge::new(mode~ : JkMode = Concat) -> JumpingKnowledge {
+  { mode, }
+}
+
+///|
+pub fn JumpingKnowledge::aggregate(
+  self : JumpingKnowledge,
+  layers : Array[@jax_spec.Tensor],
+) -> @jax_spec.Tensor raise @jax_spec.Refused {
+  if layers.length() == 0 {
+    raise @jax_spec.InvalidArgument("JumpingKnowledge requires >= 1 layer")
+  }
+  match self.mode {
+    Concat => @jax_spec.concat(layers, axis=1)
+    Mean => {
+      let mut acc = layers[0]
+      for i = 1; i < layers.length(); i = i + 1 {
+        acc = acc + layers[i]
+      }
+      acc * @jax_spec.Tensor::scalar(1.0 / layers.length().to_double())
+    }
+    Max => {
+      let sh = layers[0].shape()
+      let total = layers[0].to_doubles().length()
+      let out = layers[0].to_doubles().copy()
+      for i = 1; i < layers.length(); i = i + 1 {
+        let lv = layers[i].to_doubles()
+        for k = 0; k < total; k = k + 1 {
+          if lv[k] > out[k] {
+            out[k] = lv[k]
+          }
+        }
+      }
+      @jax_spec.Tensor::from_array(out, shape=sh)
+    }
+  }
+}
+
+///|
 /// Result of node-dropping pooling layers (`TopKPool`, `SagPool`).
 pub struct PoolResult {
   x : @jax_spec.Tensor
@@ -192,53 +278,26 @@ pub fn DiffPool::forward(
 }
 
 ///|
-/// Gradient-based edge-importance explainer minimizing prediction drift + mask size penalty.
-pub struct GnnExplainer {
-  steps : Int32
-  lr : Double
-  size_reg : Double
-}
-
-///|
-pub fn GnnExplainer::new(
-  steps~ : Int32 = 20,
-  lr~ : Double = 0.2,
-  size_reg~ : Double = 0.01,
-) -> GnnExplainer {
-  { steps, lr, size_reg, }
-}
-
-///|
-pub fn GnnExplainer::explain_edges(
-  self : GnnExplainer,
+/// Compute DiffPool auxiliary `(link_recon_loss, entropy_loss)` regularizers.
+pub fn DiffPool::aux_loss(
+  self : DiffPool,
   g : @data.GraphData,
   x : @jax_spec.Tensor,
-  w : @jax_spec.Tensor,
-) -> Array[Double] raise @jax_spec.Refused {
-  let e = g.edge_src.length()
-  let target = @mp.MessagePassing::propagate(
-    GcnConv::from_weight(w, add_self_loops=false),
-    g,
-    x,
-  )
-  let msgs = gather_src_features(x, g.edge_src).matmul(w)
-  let mut mask = @jax_spec.Tensor::zeros([e, 1])
-  for _s = 0; _s < self.steps; _s = _s + 1 {
-    let grad_m = @moonjax.grad(
-      m => {
-        let gate = m.sigmoid()
-        let pred = @mp.scatter_add(
-          msgs * gate.broadcast_to(msgs.shape()),
-          g.edge_dst,
-          g.num_nodes,
-        )
-        let diff = pred - target
-        (diff * diff).sum() +
-        gate.sum() * @jax_spec.Tensor::scalar(self.size_reg)
-      },
-      mask,
-    )
-    mask = mask - grad_m * @jax_spec.Tensor::scalar(self.lr)
+) -> (Double, Double) raise @jax_spec.Refused {
+  let s = @dl_nn.softmax(@dl_mod.Module::forward(self.assign_lin, x))
+  let adj = g.symmetric_norm_adj()
+  let recon = s.matmul(s.transpose())
+  let diff = adj - recon
+  let link_loss = (diff * diff).mean().to_doubles()[0]
+  let sv = s.to_doubles()
+  let n = s.shape()[0].to_int()
+  let k = s.shape()[1].to_int()
+  let mut ent = 0.0
+  for i = 0; i < n; i = i + 1 {
+    for j = 0; j < k; j = j + 1 {
+      let p = sv[i * k + j].max(1.0e-12)
+      ent = ent - p * @math.ln(p)
+    }
   }
-  mask.sigmoid().to_doubles()
+  (link_loss, ent / n.to_double())
 }

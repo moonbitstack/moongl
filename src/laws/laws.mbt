@@ -139,3 +139,92 @@ pub fn law_temp_sampler_no_future(
 } {
   edge_ts <= seed_ts
 }
+
+///|
+/// Power-of-two ladder bucket quota always covers `real_count` and stays positive.
+pub fn law_bucket_quota_covers_real(
+  real_count : Int32,
+  quota : Int32,
+) -> Int32 where {
+  proof_require: real_count >= 0 &&
+  quota >= real_count &&
+  quota > 0 &&
+  quota <= 1073741824,
+  proof_ensure: r => r >= real_count && r > 0,
+} {
+  quota
+}
+
+///|
+/// Bucket index clamped to `[0, num_buckets)` never overflows the JIT specialization cache.
+pub fn law_bucket_index_bounded(
+  idx : Int32,
+  num_buckets : Int32,
+) -> Int32 where {
+  proof_require: num_buckets > 0,
+  proof_ensure: r => 0 <= r && r < num_buckets,
+} {
+  if idx < 0 {
+    0
+  } else if idx >= num_buckets {
+    num_buckets - 1
+  } else {
+    idx
+  }
+}
+
+///|
+/// Stripping target supervision edges in `LinkSampler` never increases total edge count.
+pub fn law_link_sampler_edge_upper_bound(
+  orig_edges : Int32,
+  dropped_edges : Int32,
+) -> Int32 where {
+  proof_require: orig_edges >= 0 &&
+  dropped_edges >= 0 &&
+  dropped_edges <= orig_edges,
+  proof_ensure: r => 0 <= r && r <= orig_edges,
+} {
+  orig_edges - dropped_edges
+}
+
+///|
+/// `RgcnConv` basis decomposition keeps active basis count positive and bounded.
+pub fn law_rgcn_basis_bounded(
+  num_bases : Int32,
+  num_relations : Int32,
+) -> Int32 where {
+  proof_require: num_bases > 0 && num_relations > 0,
+  proof_ensure: r => 0 < r && r <= num_relations && r <= num_bases,
+} {
+  if num_bases < num_relations {
+    num_bases
+  } else {
+    num_relations
+  }
+}
+
+///|
+/// `GlConfig` static padded node quota is strictly positive when accepted.
+pub fn law_gl_config_max_nodes_positive(
+  max_nodes : Int32,
+) -> Bool where {
+  proof_ensure: ok => !ok || max_nodes > 0,
+} {
+  max_nodes > 0
+}
+
+///|
+/// `FagcnConv` signed attention weight remains bounded within `[-1, 1]`.
+pub fn law_fagcn_weight_unit_bound(
+  w : Int32,
+) -> Int32 where {
+  proof_ensure: r => -1 <= r && r <= 1,
+} {
+  if w < -1 {
+    -1
+  } else if w > 1 {
+    1
+  } else {
+    w
+  }
+}

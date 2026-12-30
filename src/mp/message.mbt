@@ -226,3 +226,55 @@ pub fn PnaAggregator::aggregate(
   }
   @jax_spec.Tensor::from_array(out, shape=[num_nodes, out_f])
 }
+
+///|
+/// Adapter exposing any `MessagePassing` layer bound to a `GraphData` as a
+/// `@moondl/module.Module` so it plugs directly into `Sequential` / `MoeContainer`.
+pub struct GraphLayer[L] {
+  layer : L
+  graph : @data.GraphData
+  name : String
+}
+
+///|
+pub fn[L] GraphLayer::new(
+  layer : L,
+  graph : @data.GraphData,
+  name~ : String = "GraphLayer",
+) -> GraphLayer[L] {
+  { layer, graph, name, }
+}
+
+///|
+pub impl[L : MessagePassing] @dl_mod.Module for GraphLayer[L] with fn forward(
+  self,
+  x,
+) {
+  MessagePassing::propagate(self.layer, self.graph, x)
+}
+
+///|
+pub impl[L : MessagePassing] @dl_mod.Module for GraphLayer[L] with fn split(
+  _self,
+  prefix~,
+) {
+  let _ = prefix
+  @dl_mod.StateDict::empty()
+}
+
+///|
+pub impl[L : MessagePassing] @dl_mod.Module for GraphLayer[L] with fn merge(
+  self,
+  _state,
+  prefix~,
+) {
+  let _ = prefix
+  self
+}
+
+///|
+pub impl[L : MessagePassing] @dl_mod.Module for GraphLayer[L] with fn summary_name(
+  self,
+) {
+  self.name
+}

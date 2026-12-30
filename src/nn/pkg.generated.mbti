@@ -2,7 +2,6 @@
 package "moonbitstack/moongl/nn"
 
 import {
-  "moonbitstack/moondl/module",
   "moonbitstack/moongl/data",
   "moonbitstack/moongl/mp",
   "moonbitstack/moonjax/spec",
@@ -14,6 +13,8 @@ pub fn complex_score(ArrayView[Double], ArrayView[Double], ArrayView[Double], Ar
 pub fn dimenet_angle_cos(ArrayView[Double], ArrayView[Double]) -> Double
 
 pub fn dimenet_angular_basis(Double, Double, cutoff? : Double) -> Array[Double]
+
+pub fn dirichlet_energy(@data.GraphData, @spec.Tensor) -> Double raise @spec.Refused
 
 pub fn distmult_score(ArrayView[Double], ArrayView[Double], ArrayView[Double]) -> Double
 
@@ -51,6 +52,12 @@ pub struct AppnpConv {
 pub fn AppnpConv::new(k? : Int32, alpha? : Double) -> Self
 pub impl @mp.MessagePassing for AppnpConv
 
+pub struct BochnerTimeEnc {
+  freqs : Array[Double]
+}
+pub fn BochnerTimeEnc::encode(Self, Double) -> Array[Double]
+pub fn BochnerTimeEnc::new(dim? : Int32, seed? : UInt64) -> Self
+
 pub struct ChebConv {
   k : Int32
   lins : Array[@moonbitstack/moondl/nn.Linear]
@@ -61,8 +68,24 @@ pub impl @mp.MessagePassing for ChebConv
 pub struct DiffPool {
   assign_lin : @moonbitstack/moondl/nn.Linear
 }
+pub fn DiffPool::aux_loss(Self, @data.GraphData, @spec.Tensor) -> (Double, Double) raise @spec.Refused
 pub fn DiffPool::forward(Self, @data.GraphData, @spec.Tensor) -> (@spec.Tensor, @spec.Tensor) raise @spec.Refused
 pub fn DiffPool::new(Int32, Int32, seed? : UInt64) -> Self raise @spec.Refused
+
+pub struct DimeNet {
+  cutoff : Double
+  ang_lin : @moonbitstack/moondl/nn.Linear
+  energy_lin : @moonbitstack/moondl/nn.Linear
+}
+pub fn DimeNet::forward_energy(Self, @data.GeomGraph) -> @spec.Tensor raise @spec.Refused
+pub fn DimeNet::new(Int32, cutoff? : Double, seed? : UInt64) -> Self raise @spec.Refused
+
+pub struct DynEdgeConv {
+  k : Int32
+  conv : EdgeConv
+}
+pub fn DynEdgeConv::forward(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn DynEdgeConv::new(Int32, Int32, k? : Int32, seed? : UInt64) -> Self raise @spec.Refused
 
 pub struct EdgeConv {
   lin : @moonbitstack/moondl/nn.Linear
@@ -78,6 +101,19 @@ pub struct EgnnConv {
 pub fn EgnnConv::forward(Self, @data.GeomGraph) -> (@spec.Tensor, @spec.Tensor) raise @spec.Refused
 pub fn EgnnConv::new(Int32, edge_w? : Double, coord_w? : Double, seed? : UInt64) -> Self raise @spec.Refused
 
+pub struct FagcnConv {
+  eps : Double
+  att_lin : @moonbitstack/moondl/nn.Linear
+}
+pub fn FagcnConv::new(Int32, eps? : Double, seed? : UInt64) -> Self raise @spec.Refused
+pub impl @mp.MessagePassing for FagcnConv
+
+pub struct ForceFieldGnn {
+  energy_fn : (@spec.Tensor) -> @spec.Tensor raise @spec.Refused
+}
+pub fn ForceFieldGnn::forward(Self, @spec.Tensor) -> (@spec.Tensor, @spec.Tensor) raise @spec.Refused
+pub fn ForceFieldGnn::new((@spec.Tensor) -> @spec.Tensor raise @spec.Refused) -> Self
+
 pub struct GatConv {
   lin : @moonbitstack/moondl/nn.Linear
 }
@@ -88,9 +124,11 @@ pub struct GatV2Conv {
   lin_src : @moonbitstack/moondl/nn.Linear
   lin_dst : @moonbitstack/moondl/nn.Linear
   attn : @spec.Tensor
+  heads : Int32
+  out_ch : Int32
   negative_slope : Double
 }
-pub fn GatV2Conv::new(Int32, Int32, negative_slope? : Double, seed? : UInt64) -> Self raise @spec.Refused
+pub fn GatV2Conv::new(Int32, Int32, heads? : Int32, negative_slope? : Double, seed? : UInt64) -> Self raise @spec.Refused
 pub impl @mp.MessagePassing for GatV2Conv
 
 pub struct Gcn2Conv {
@@ -139,25 +177,33 @@ pub struct GpsLayer {
   v_lin : @moonbitstack/moondl/nn.Linear
   dim : Int32
 }
+pub fn GpsLayer::forward_with_bias(Self, @data.GraphData, @spec.Tensor, attn_bias? : @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 pub fn GpsLayer::new(Int32, seed? : UInt64) -> Self raise @spec.Refused
 pub impl @mp.MessagePassing for GpsLayer
 
-pub struct GraphLayer[L] {
-  layer : L
-  graph : @data.GraphData
-  name : String
+pub struct HanConv {
+  node_lin : @moonbitstack/moondl/nn.Linear
+  sem_lin : @moonbitstack/moondl/nn.Linear
 }
-pub fn[L] GraphLayer::new(L, @data.GraphData, name? : String) -> Self[L]
-pub impl[L : @mp.MessagePassing] @module.Module for GraphLayer[L]
+pub fn HanConv::forward(Self, Array[@data.GraphData]) -> @spec.Tensor raise @spec.Refused
+pub fn HanConv::new(Int32, Int32, seed? : UInt64) -> Self raise @spec.Refused
 
 pub struct HgtConv {
   q_lin : @moonbitstack/moondl/nn.Linear
   k_lin : @moonbitstack/moondl/nn.Linear
   v_lin : @moonbitstack/moondl/nn.Linear
   out_dim : Int32
+  heads : Int32
 }
 pub fn HgtConv::forward(Self, @data.HeteroGraphData) -> Map[String, @spec.Tensor] raise @spec.Refused
-pub fn HgtConv::new(Int32, Int32, seed? : UInt64) -> Self raise @spec.Refused
+pub fn HgtConv::new(Int32, Int32, heads? : Int32, seed? : UInt64) -> Self raise @spec.Refused
+
+pub struct HyperAttn {
+  lin : @moonbitstack/moondl/nn.Linear
+  att : @moonbitstack/moondl/nn.Linear
+}
+pub fn HyperAttn::forward(Self, @data.HypergraphData) -> @spec.Tensor raise @spec.Refused
+pub fn HyperAttn::new(Int32, Int32, seed? : UInt64) -> Self raise @spec.Refused
 
 pub struct HypergraphConv {
   lin : @moonbitstack/moondl/nn.Linear
@@ -177,11 +223,44 @@ pub struct JumpingKnowledge {
 pub fn JumpingKnowledge::aggregate(Self, Array[@spec.Tensor]) -> @spec.Tensor raise @spec.Refused
 pub fn JumpingKnowledge::new(mode? : JkMode) -> Self
 
+pub(all) enum KgeKind {
+  TransE
+  DistMult
+  ComplEx
+  RotatE
+}
+
+pub struct KgeModel {
+  kind : KgeKind
+  num_entities : Int32
+  num_relations : Int32
+  dim : Int32
+  entities : Array[Double]
+  relations : Array[Double]
+}
+pub fn KgeModel::evaluate_ranks(Self, ArrayView[(Int32, Int32, Int32)]) -> Array[Int32]
+pub fn KgeModel::new(KgeKind, Int32, Int32, Int32, seed? : UInt64) -> Self
+pub fn KgeModel::score(Self, Int32, Int32, Int32) -> Double
+
+pub struct MixHopConv {
+  powers : Array[Int32]
+  lins : Array[@moonbitstack/moondl/nn.Linear]
+}
+pub fn MixHopConv::new(Int32, Int32, powers? : Array[Int32], seed? : UInt64) -> Self raise @spec.Refused
+pub impl @mp.MessagePassing for MixHopConv
+
 pub struct PaiNnLayer {
   scale : Double
 }
 pub fn PaiNnLayer::forward(Self, @data.GeomGraph, @spec.Tensor) -> (@spec.Tensor, @spec.Tensor) raise @spec.Refused
 pub fn PaiNnLayer::new(scale? : Double) -> Self
+
+pub struct PgExplainer {
+  scorer : @moonbitstack/moondl/nn.Linear
+  temperature : Double
+}
+pub fn PgExplainer::explain(Self, @data.GraphData, @spec.Tensor) -> Array[Double] raise @spec.Refused
+pub fn PgExplainer::new(Int32, temperature? : Double, seed? : UInt64) -> Self raise @spec.Refused
 
 pub struct PnaConv {
   agg : @mp.PnaAggregator
@@ -199,9 +278,12 @@ pub struct PoolResult {
 pub struct RgcnConv {
   self_lin : @moonbitstack/moondl/nn.Linear
   rel_lins : Array[@moonbitstack/moondl/nn.Linear]
+  num_relations : Int32
+  num_bases : Int32
+  basis_coeffs : Array[Array[Double]]
 }
 pub fn RgcnConv::forward(Self, @data.GraphData, Array[Int32], @spec.Tensor) -> @spec.Tensor raise @spec.Refused
-pub fn RgcnConv::new(Int32, Int32, Int32, seed? : UInt64) -> Self raise @spec.Refused
+pub fn RgcnConv::new(Int32, Int32, Int32, num_bases? : Int32, seed? : UInt64) -> Self raise @spec.Refused
 
 pub struct SagPool {
   ratio : Double
@@ -210,12 +292,35 @@ pub struct SagPool {
 pub fn SagPool::forward(Self, @data.GraphData, @spec.Tensor) -> PoolResult raise @spec.Refused
 pub fn SagPool::new(Int32, ratio? : Double, seed? : UInt64) -> Self raise @spec.Refused
 
+pub(all) enum SageAggr {
+  Mean
+  Max
+}
+
 pub struct SageConv {
   lin_self : @moonbitstack/moondl/nn.Linear
   lin_nbr : @moonbitstack/moondl/nn.Linear
+  aggr : SageAggr
 }
-pub fn SageConv::from_weights(@spec.Tensor, @spec.Tensor) -> Self
+pub fn SageConv::from_weights(@spec.Tensor, @spec.Tensor, aggr? : SageAggr) -> Self
 pub impl @mp.MessagePassing for SageConv
+
+pub struct SchNet {
+  centers : Array[Double]
+  gamma : Double
+  filter_lin : @moonbitstack/moondl/nn.Linear
+  energy_lin : @moonbitstack/moondl/nn.Linear
+}
+pub fn SchNet::forward_energy(Self, @data.GeomGraph) -> @spec.Tensor raise @spec.Refused
+pub fn SchNet::new(Int32, n_rbf? : Int32, cutoff? : Double, gamma? : Double, seed? : UInt64) -> Self raise @spec.Refused
+
+pub struct SealLink {
+  conv : GcnConv
+  head : @moonbitstack/moondl/nn.Linear
+  max_label : Int32
+}
+pub fn SealLink::new(hidden? : Int32, max_label? : Int32, seed? : UInt64) -> Self raise @spec.Refused
+pub fn SealLink::predict_prob(Self, @data.GraphData, Int32, Int32) -> Double raise @spec.Refused
 
 pub struct SgcConv {
   k : Int32
@@ -224,10 +329,21 @@ pub struct SgcConv {
 pub fn SgcConv::new(Int32, Int32, k? : Int32, seed? : UInt64) -> Self raise @spec.Refused
 pub impl @mp.MessagePassing for SgcConv
 
+pub struct TgatConv {
+  time_enc : BochnerTimeEnc
+  q_lin : @moonbitstack/moondl/nn.Linear
+  k_lin : @moonbitstack/moondl/nn.Linear
+  v_lin : @moonbitstack/moondl/nn.Linear
+  out_dim : Int32
+}
+pub fn TgatConv::forward(Self, @data.TemporalGraph, Int64) -> @spec.Tensor raise @spec.Refused
+pub fn TgatConv::new(Int32, Int32, time_dim? : Int32, seed? : UInt64) -> Self raise @spec.Refused
+
 pub struct TgnMemory {
   decay : Double
+  last_ts : Array[Int64]
 }
-pub fn TgnMemory::new(decay? : Double) -> Self
+pub fn TgnMemory::new(decay? : Double, num_nodes? : Int32) -> Self
 pub fn TgnMemory::rollout(Self, @data.TemporalGraph) -> @spec.Tensor raise @spec.Refused
 
 pub struct TopKPool {

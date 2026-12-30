@@ -2,6 +2,7 @@
 package "moonbitstack/moongl/mp"
 
 import {
+  "moonbitstack/moondl/module",
   "moonbitstack/moongl/data",
   "moonbitstack/moonjax/spec",
 }
@@ -20,6 +21,14 @@ pub fn scatter_softmax(@spec.Tensor, Array[Int32], Int32) -> @spec.Tensor raise 
 // Errors
 
 // Types and methods
+pub struct GraphLayer[L] {
+  layer : L
+  graph : @data.GraphData
+  name : String
+}
+pub fn[L] GraphLayer::new(L, @data.GraphData, name? : String) -> Self[L]
+pub impl[L : MessagePassing] @module.Module for GraphLayer[L]
+
 pub struct PnaAggregator {
   avg_deg_log : Double
 }

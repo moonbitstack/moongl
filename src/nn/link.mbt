@@ -1,6 +1,3 @@
-// Copyright 2026 Leo Cheng
-// SPDX-License-Identifier: Apache-2.0
-
 ///|
 /// Double-Radius Node Labeling (`DRNL`, `SEAL` link prediction) structural label for node distances `(du, dv)`.
 pub fn drnl_label(du : Int32, dv : Int32) -> Int32 {
@@ -104,19 +101,58 @@ pub fn wl_subtree_kernel(
 }
 
 ///|
-/// Lift a homogeneous graph message operator across multiple relation subgraphs (`to_hetero` style).
-pub fn to_hetero_aggr(
-  rels : Array[(String, @data.GraphData)],
-  apply_rel : (@data.GraphData) -> @jax_spec.Tensor raise @jax_spec.Refused,
-) -> @jax_spec.Tensor raise @jax_spec.Refused {
-  if rels.is_empty() {
-    raise @jax_spec.InvalidArgument(
-      "to_hetero_aggr requires non-empty relations",
-    )
+/// Enclosing-subgraph `SEAL` link predictor injecting `DRNL` structural labels
+/// into a `GcnConv` encoder and pooling to a calibrated link probability.
+pub struct SealLink {
+  conv : GcnConv
+  head : @dl_nn.Linear
+  max_label : Int32
+}
+
+///|
+pub fn SealLink::new(
+  hidden~ : Int32 = 4,
+  max_label~ : Int32 = 8,
+  seed~ : UInt64 = 42UL,
+) -> SealLink raise @jax_spec.Refused {
+  {
+    conv: GcnConv::new(max_label, hidden, seed~),
+    head: @dl_nn.Linear::new(hidden, 1, seed=seed + 1UL),
+    max_label: if max_label > 1 {
+      max_label
+    } else {
+      2
+    },
   }
-  let mut acc = apply_rel(rels[0].1)
-  for i = 1; i < rels.length(); i = i + 1 {
-    acc = acc + apply_rel(rels[i].1)
+}
+
+///|
+pub fn SealLink::predict_prob(
+  self : SealLink,
+  g : @data.GraphData,
+  u : Int32,
+  v : Int32,
+) -> Double raise @jax_spec.Refused {
+  let lbls = drnl_labeling(g, u, v)
+  let n = g.num_nodes.to_int()
+  let ml = self.max_label.to_int()
+  let oh = Array::make(n * ml, 0.0)
+  for i = 0; i < n; i = i + 1 {
+    let idx = if lbls[i] < 0 {
+      0
+    } else if lbls[i] >= self.max_label {
+      ml - 1
+    } else {
+      lbls[i].to_int()
+    }
+    oh[i * ml + idx] = 1.0
   }
-  acc
+  let z = @mp.MessagePassing::propagate(
+    self.conv,
+    g,
+    @jax_spec.Tensor::from_array(oh, shape=[g.num_nodes, self.max_label]),
+  ).relu()
+  let pooled = z.mean(axis=0).reshape([1, z.shape()[1]])
+  let logit = @dl_mod.Module::forward(self.head, pooled).to_doubles()[0]
+  1.0 / (1.0 + @math.exp(-logit))
 }

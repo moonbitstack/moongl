@@ -10,15 +10,22 @@ import {
   "moonbitstack/moongl/nn",
   "moonbitstack/moongl/sample",
   "moonbitstack/moonjax/spec",
+  "moonbitstack/moonknob",
   "moonbitstack/moonpgq",
 }
 
 // Values
 pub fn batch_graph_collate() -> @pipe.Collate[@data.GraphData, @data.BatchGraph]
 
+pub fn bucket_quota(Int32, min_quota? : Int32) -> Int32
+
+pub fn bucketed_pad_collate(ArrayView[@data.GraphData], min_node_quota? : Int32, min_edge_quota? : Int32) -> @data.PaddedBatch raise @spec.Refused
+
 pub fn cluster_gcn_partition(@data.GraphData, Int32) -> Array[Array[Int32]]
 
 pub fn complex_score(ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double]) -> Double
+
+pub fn dirichlet_energy(@data.GraphData, @spec.Tensor) -> Double raise @spec.Refused
 
 pub fn distmult_score(ArrayView[Double], ArrayView[Double], ArrayView[Double]) -> Double
 
@@ -26,13 +33,19 @@ pub fn from_pgq(&@moonpgq.Graph, Array[String], label? : String, edge_labels? : 
 
 pub fn from_relational(@dataset.RelationalDataset, cutoff_time? : Int64) -> @data.HeteroGraphData raise @spec.Refused
 
+pub fn gl_config_resolve(config? : @data.GlConfig, fanouts? : Array[Int32], max_padded_nodes? : Int32, max_padded_edges? : Int32, pe_steps? : Int32, neg_ratio? : Int32, seed? : UInt64) -> (@data.GlConfig, @moonknob.Provenance) raise @spec.Refused
+
+pub fn gl_config_schema() -> @moonknob.KnobSchema
+
 pub fn global_add_pool(@spec.Tensor, @data.BatchGraph) -> @spec.Tensor raise @spec.Refused
 
 pub fn global_max_pool(@spec.Tensor, @data.BatchGraph) -> @spec.Tensor raise @spec.Refused
 
 pub fn global_mean_pool(@spec.Tensor, @data.BatchGraph) -> @spec.Tensor raise @spec.Refused
 
-pub fn laplacian_pe(@data.GraphData, k? : Int32) -> @spec.Tensor raise @spec.Refused
+pub fn knn_graph_3d(@spec.Tensor, k? : Int32) -> (Array[Int32], Array[Int32]) raise @spec.Refused
+
+pub fn laplacian_pe(@data.GraphData, k? : Int32, sign_flip? : Bool, seed? : UInt64) -> @spec.Tensor raise @spec.Refused
 
 pub fn link_hits_at_k(ArrayView[Int32], k? : Int32) -> Double raise @spec.Refused
 
@@ -42,7 +55,11 @@ pub fn maml_gnn_adapt((@spec.Tensor) -> @spec.Tensor raise @spec.Refused, @spec.
 
 pub fn proto_gnn_logits(@spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
+pub fn radius_graph(@spec.Tensor, cutoff? : Double, max_num_neighbors? : Int32) -> (Array[Int32], Array[Int32]) raise @spec.Refused
+
 pub fn random_walk_se(@data.GraphData, steps? : Int32) -> @spec.Tensor raise @spec.Refused
+
+pub fn reptile_gnn_update(@spec.Tensor, @spec.Tensor, meta_lr? : Double) -> @spec.Tensor
 
 pub fn rotate_score(ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double]) -> Double
 
@@ -56,11 +73,17 @@ pub fn scatter_mean(@spec.Tensor, Array[Int32], Int32) -> @spec.Tensor raise @sp
 
 pub fn scatter_softmax(@spec.Tensor, Array[Int32], Int32) -> @spec.Tensor raise @spec.Refused
 
+pub fn spd_pe(@data.GraphData) -> @spec.Tensor raise @spec.Refused
+
+pub fn to_hetero_aggr(Array[(String, @data.GraphData)], (@data.GraphData) -> @spec.Tensor raise @spec.Refused) -> @spec.Tensor raise @spec.Refused
+
 pub fn transe_score(ArrayView[Double], ArrayView[Double], ArrayView[Double]) -> Double
 
 pub fn tune_gin_eps_pso(@data.GraphData, @spec.Tensor, @spec.Tensor, eps_min? : Double, eps_max? : Double, n_particles? : Int32, max_iter? : Int32, seed? : UInt64) -> @auto.AutoGlResult raise @spec.Refused
 
 pub fn tune_gnn_tpe_asha((Double, Double) -> Double, space? : @auto.GnnSpace, n_trials? : Int32, seed? : UInt64) -> (Double, Double, Double) raise @spec.Refused
+
+pub fn water_conformers() -> (@data.GeomGraph, @data.GeomGraph) raise @spec.Refused
 
 // Errors
 
@@ -75,15 +98,25 @@ pub using @auto {type AutoGraphFeat}
 
 pub using @data {type BatchGraph}
 
+pub using @nn {type BochnerTimeEnc}
+
 pub using @nn {type ChebConv}
 
 pub using @sample {type ClusterGcnSampler}
 
 pub using @nn {type DiffPool}
 
+pub using @nn {type DimeNet}
+
+pub using @nn {type DynEdgeConv}
+
 pub using @nn {type EdgeConv}
 
 pub using @nn {type EgnnConv}
+
+pub using @nn {type FagcnConv}
+
+pub using @nn {type ForceFieldGnn}
 
 pub using @nn {type GatConv}
 
@@ -98,6 +131,8 @@ pub using @data {type GeomGraph}
 pub using @nn {type GinConv}
 
 pub using @nn {type GineConv}
+
+pub using @data {type GlConfig}
 
 pub using @nn {type GnnExplainer}
 
@@ -115,13 +150,17 @@ pub using @sample {type GraphEpisode}
 
 pub using @sample {type GraphEpisodicSampler}
 
-pub using @nn {type GraphLayer}
+pub using @mp {type GraphLayer}
 
 pub using @sample {type GraphSaintSampler}
+
+pub using @nn {type HanConv}
 
 pub using @data {type HeteroGraphData}
 
 pub using @nn {type HgtConv}
+
+pub using @nn {type HyperAttn}
 
 pub using @nn {type HypergraphConv}
 
@@ -131,11 +170,23 @@ pub using @nn {type JkMode}
 
 pub using @nn {type JumpingKnowledge}
 
+pub using @nn {type KgeKind}
+
+pub using @nn {type KgeModel}
+
+pub using @sample {type LinkSampler}
+
+pub using @nn {type MixHopConv}
+
 pub using @sample {type NegativeEdgeSampler}
+
+pub using @sample {type NeighborLoader}
 
 pub using @sample {type NeighborSampler}
 
 pub using @nn {type PaiNnLayer}
+
+pub using @nn {type PgExplainer}
 
 pub using @mp {type PnaAggregator}
 
@@ -147,15 +198,25 @@ pub using @nn {type RgcnConv}
 
 pub using @nn {type SagPool}
 
+pub using @nn {type SageAggr}
+
 pub using @nn {type SageConv}
 
 pub using @sample {type SaintSubgraph}
 
+pub using @nn {type SchNet}
+
+pub using @nn {type SealLink}
+
 pub using @nn {type SgcConv}
+
+pub using @sample {type TempSampler}
 
 pub using @data {type TemporalGraph}
 
 pub using @spec {type Tensor}
+
+pub using @nn {type TgatConv}
 
 pub using @nn {type TgnMemory}
 

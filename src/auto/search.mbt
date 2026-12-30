@@ -1,5 +1,5 @@
 ///|
-/// Result of AutoGL `GinConv` epsilon hyperparameter tuning via `moonopt/bo::solve_pso`.
+/// Result of AutoGL `GinConv` epsilon hyperparameter tuning via `@swarm.solve_pso`.
 pub(all) struct AutoGlResult {
   best_eps : Double
   best_loss : Double
@@ -7,7 +7,7 @@ pub(all) struct AutoGlResult {
 
 ///|
 /// Tunes `GinConv` `eps` in `[eps_min, eps_max]` minimizing MSE against
-/// `target` using `moonopt/bo::solve_pso`.
+/// `target` using `@swarm.solve_pso`.
 pub fn tune_gin_eps_pso(
   g : @data.GraphData,
   weight : @jax_spec.Tensor,
@@ -62,7 +62,7 @@ pub fn tune_gin_eps_pso(
 }
 
 ///|
-/// Automatic graph feature enricher appending normalized degree + `random_walk_se`.
+/// Automatic graph feature enricher appending degree + `random_walk_se`.
 pub struct AutoGraphFeat {
   rw_steps : Int32
 }
@@ -173,24 +173,4 @@ pub fn GraphEnsemble::combine(
     acc = acc + preds[i] * @jax_spec.Tensor::scalar(self.weights[i] * inv)
   }
   acc
-}
-
-///|
-/// Prototypical few-shot graph classification logits delegating to `@moondl/auto.proto_logits`.
-pub fn proto_gnn_logits(
-  query : @jax_spec.Tensor,
-  prototypes : @jax_spec.Tensor,
-) -> @jax_spec.Tensor raise @jax_spec.Refused {
-  @dl_auto.proto_logits(query, prototypes)
-}
-
-///|
-/// MAML inner-loop graph adaptation delegating directly to `@moondl/auto.maml_adapt`.
-pub fn maml_gnn_adapt(
-  loss_fn : (@jax_spec.Tensor) -> @jax_spec.Tensor raise @jax_spec.Refused,
-  theta : @jax_spec.Tensor,
-  inner_lr~ : Double = 0.05,
-  steps~ : Int32 = 3,
-) -> @jax_spec.Tensor raise @jax_spec.Refused {
-  @dl_auto.maml_adapt(loss_fn, theta, inner_lr~, steps~)
 }

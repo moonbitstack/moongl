@@ -1,10 +1,12 @@
 ///|
-/// Homogeneous graph container storing node features `x` and COO edge list `(src, dst)`.
+/// Homogeneous graph container storing node features `x`, COO edge list `(src, dst)`,
+/// and optional edge attributes `edge_attr`.
 pub struct GraphData {
   num_nodes : Int32
   edge_src : Array[Int32]
   edge_dst : Array[Int32]
   x : @jax_spec.Tensor
+  edge_attr : @jax_spec.Tensor?
 }
 
 ///|
@@ -13,11 +15,12 @@ pub fn GraphData::new(
   edge_src : Array[Int32],
   edge_dst : Array[Int32],
   x : @jax_spec.Tensor,
+  edge_attr? : @jax_spec.Tensor,
 ) -> GraphData raise @jax_spec.Refused {
   if edge_src.length() != edge_dst.length() {
     raise @jax_spec.ShapeMismatch("edge_src and edge_dst length mismatch")
   }
-  { num_nodes, edge_src, edge_dst, x, }
+  { num_nodes, edge_src, edge_dst, x, edge_attr, }
 }
 
 ///|
@@ -28,7 +31,13 @@ pub fn GraphData::with_self_loops(self : GraphData) -> GraphData {
     src.push(i)
     dst.push(i)
   }
-  { num_nodes: self.num_nodes, edge_src: src, edge_dst: dst, x: self.x, }
+  {
+    num_nodes: self.num_nodes,
+    edge_src: src,
+    edge_dst: dst,
+    x: self.x,
+    edge_attr: None,
+  }
 }
 
 ///|
@@ -84,12 +93,83 @@ pub fn GraphData::symmetric_norm_adj(
 }
 
 ///|
-pub struct HeteroGraphData {
-  node_feats : Map[String, @jax_spec.Tensor]
-  edge_types : Map[String, (Array[Int32], Array[Int32])]
+/// Disjoint-union mini-batch graph produced by block-diagonal collation.
+pub struct BatchGraph {
+  graph : GraphData
+  batch : Array[Int32]
+  ptr : Array[Int32]
+  num_graphs : Int32
 }
 
 ///|
-pub fn HeteroGraphData::new() -> HeteroGraphData {
-  { node_feats: Map([]), edge_types: Map([]), }
+pub fn BatchGraph::from_graphs(
+  graphs : Array[GraphData],
+) -> BatchGraph raise @jax_spec.Refused {
+  if graphs.length() == 0 {
+    raise @jax_spec.InvalidArgument(
+      "BatchGraph::from_graphs requires non-empty array",
+    )
+  }
+  let f = graphs[0].x.shape()[1]
+  let all_src : Array[Int32] = []
+  let all_dst : Array[Int32] = []
+  let all_x : Array[Double] = []
+  let batch : Array[Int32] = []
+  let ptr : Array[Int32] = [0]
+  let mut node_off = 0
+  for gi = 0; gi < graphs.length(); gi = gi + 1 {
+    let g = graphs[gi]
+    if g.x.shape()[1] != f {
+      raise @jax_spec.ShapeMismatch("BatchGraph feature dim mismatch")
+    }
+    for k = 0; k < g.edge_src.length(); k = k + 1 {
+      all_src.push(g.edge_src[k] + node_off)
+      all_dst.push(g.edge_dst[k] + node_off)
+    }
+    for v in g.x.to_doubles() {
+      all_x.push(v)
+    }
+    for _n = 0; _n < g.num_nodes; _n = _n + 1 {
+      batch.push(gi)
+    }
+    node_off = node_off + g.num_nodes
+    ptr.push(node_off)
+  }
+  let merged_x = @jax_spec.Tensor::from_array(all_x, shape=[node_off, f])
+  let merged = GraphData::new(node_off, all_src, all_dst, merged_x)
+  { graph: merged, batch, ptr, num_graphs: graphs.length(), }
+}
+
+///|
+/// Graph dataset adapter exposing `@moondata/dataset.Dataset[GraphData]`.
+pub struct GraphDataset {
+  graphs : Array[GraphData]
+}
+
+///|
+pub fn GraphDataset::new(graphs : Array[GraphData]) -> GraphDataset {
+  { graphs: graphs.copy(), }
+}
+
+///|
+pub fn GraphDataset::length(self : GraphDataset) -> Int32 {
+  self.graphs.length()
+}
+
+///|
+pub fn GraphDataset::as_dataset(
+  self : GraphDataset,
+) -> @dataset.Dataset[GraphData] raise @col.Refused {
+  let items = self.graphs
+  @dataset.Dataset::new(items.length(), i => items[i])
+}
+
+///|
+/// Block-diagonal collate function compatible with `@moondata/pipe.DataLoader`.
+pub fn batch_graph_collate() -> @pipe.Collate[GraphData, BatchGraph] {
+  @pipe.Collate::new(gs => {
+    BatchGraph::from_graphs(gs) catch {
+      e => raise @col.Broken(Show::to_string(e))
+    }
+  })
 }

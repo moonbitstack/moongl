@@ -77,7 +77,7 @@
     <div class="api-sticky">
       <div class="api-tools">
         <input id="api-filter" type="search" placeholder="Filter by name or signature…" aria-label="Filter API entries" autocomplete="off">
-        <span id="api-count">243 entries</span>
+        <span id="api-count">346 entries</span>
       </div>
       <div class="api-pills" role="group" aria-label="Filter by package">
         <button class="api-pill on" type="button" data-filter-pkg="" aria-pressed="true">All</button>
@@ -95,12 +95,22 @@
   <div class="api-pkg-head">
     <h2>moonbitstack/moongl</h2>
     <p class="role">Umbrella package: re-exports the graph containers, message-passing trait, GNN layers, samplers and AutoGL helpers.</p>
-    <span class="count">72 entries</span>
+    <span class="count">102 entries</span>
   </div>
   <article class="api-item" id="moongl-batch-graph-collate" data-name="batch_graph_collate">
     <span class="api-kind">fn</span>
     <pre class="api-sig">pub fn batch_graph_collate() -&gt; @pipe.Collate[@data.GraphData, @data.BatchGraph]</pre>
     <p class="api-doc">Block-diagonal collate function compatible with <code>@moondata/pipe.DataLoader</code>.</p>
+  </article>
+  <article class="api-item" id="moongl-bucket-quota" data-name="bucket_quota">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn bucket_quota(Int32, min_quota? : Int32) -&gt; Int32</pre>
+    <p class="api-doc">Round <code>count</code> up to the smallest power-of-two bucket &gt;= <code>min_quota</code>, capping static-shape JIT specialization count.</p>
+  </article>
+  <article class="api-item" id="moongl-bucketed-pad-collate" data-name="bucketed_pad_collate">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn bucketed_pad_collate(ArrayView[@data.GraphData], min_node_quota? : Int32, min_edge_quota? : Int32) -&gt; @data.PaddedBatch raise @spec.Refused</pre>
+    <p class="api-doc">Collate variable-size graphs into a power-of-two bucketed <code>PaddedBatch</code>, guaranteeing at most <code>O(log N)</code> distinct static shapes under <code>moonjax.jit</code>.</p>
   </article>
   <article class="api-item" id="moongl-cluster-gcn-partition" data-name="cluster_gcn_partition">
     <span class="api-kind">fn</span>
@@ -109,6 +119,11 @@
   <article class="api-item" id="moongl-complex-score" data-name="complex_score">
     <span class="api-kind">fn</span>
     <pre class="api-sig">pub fn complex_score(ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double]) -&gt; Double</pre>
+  </article>
+  <article class="api-item" id="moongl-dirichlet-energy" data-name="dirichlet_energy">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn dirichlet_energy(@data.GraphData, @spec.Tensor) -&gt; Double raise @spec.Refused</pre>
+    <p class="api-doc">Normalized Dirichlet energy <code>sum_{(u,v) in E} ||x_u - x_v||^2 / (2 * N)</code> measuring oversmoothing.</p>
   </article>
   <article class="api-item" id="moongl-distmult-score" data-name="distmult_score">
     <span class="api-kind">fn</span>
@@ -123,6 +138,16 @@
     <span class="api-kind">fn</span>
     <pre class="api-sig">pub fn from_relational(@dataset.RelationalDataset, cutoff_time? : Int64) -&gt; @data.HeteroGraphData raise @spec.Refused</pre>
     <p class="api-doc">Construct a <code>HeteroGraphData</code> directly from a <code>@moondata/dataset.RelationalDataset</code>, honoring <code>cutoff_time</code> temporal leakage guards via <code>rel.as_of(...)</code>.</p>
+  </article>
+  <article class="api-item" id="moongl-gl-config-resolve" data-name="gl_config_resolve">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn gl_config_resolve(config? : @data.GlConfig, fanouts? : Array[Int32], max_padded_nodes? : Int32, max_padded_edges? : Int32, pe_steps? : Int32, neg_ratio? : Int32, seed? : UInt64) -&gt; (@data.GlConfig, @moonknob.Provenance) raise @spec.Refused</pre>
+    <p class="api-doc">Three-tier <code>@moonknob</code> precedence merge: <code>Preset &lt; config &lt; flat overrides</code>.</p>
+  </article>
+  <article class="api-item" id="moongl-gl-config-schema" data-name="gl_config_schema">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn gl_config_schema() -&gt; @moonknob.KnobSchema</pre>
+    <p class="api-doc">Introspection schema describing every <code>GlConfig</code> knob for docs and CLI generation.</p>
   </article>
   <article class="api-item" id="moongl-global-add-pool" data-name="global_add_pool">
     <span class="api-kind">fn</span>
@@ -139,10 +164,15 @@
     <pre class="api-sig">pub fn global_mean_pool(@spec.Tensor, @data.BatchGraph) -&gt; @spec.Tensor raise @spec.Refused</pre>
     <p class="api-doc">Global mean pooling over a <code>BatchGraph</code>.</p>
   </article>
+  <article class="api-item" id="moongl-knn-graph-3d" data-name="knn_graph_3d">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn knn_graph_3d(@spec.Tensor, k? : Int32) -&gt; (Array[Int32], Array[Int32]) raise @spec.Refused</pre>
+    <p class="api-doc">Construct directed 3D k-nearest-neighbor edges <code>(src, dst)</code> for every point.</p>
+  </article>
   <article class="api-item" id="moongl-laplacian-pe" data-name="laplacian_pe">
     <span class="api-kind">fn</span>
-    <pre class="api-sig">pub fn laplacian_pe(@data.GraphData, k? : Int32) -&gt; @spec.Tensor raise @spec.Refused</pre>
-    <p class="api-doc">Symmetric normalized Laplacian positional encoding (<code>LapPE</code>) using Jacobi eigendecomposition.</p>
+    <pre class="api-sig">pub fn laplacian_pe(@data.GraphData, k? : Int32, sign_flip? : Bool, seed? : UInt64) -&gt; @spec.Tensor raise @spec.Refused</pre>
+    <p class="api-doc">Symmetric normalized Laplacian positional encoding (<code>LapPE</code>) using Jacobi eigendecomposition. Set <code>sign_flip=true</code> during training to randomly flip eigenvector signs using <code>seed</code>.</p>
   </article>
   <article class="api-item" id="moongl-link-hits-at-k" data-name="link_hits_at_k">
     <span class="api-kind">fn</span>
@@ -164,10 +194,20 @@
     <pre class="api-sig">pub fn proto_gnn_logits(@spec.Tensor, @spec.Tensor) -&gt; @spec.Tensor raise @spec.Refused</pre>
     <p class="api-doc">Prototypical few-shot graph classification logits delegating to <code>@moondl/auto.proto_logits</code>.</p>
   </article>
+  <article class="api-item" id="moongl-radius-graph" data-name="radius_graph">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn radius_graph(@spec.Tensor, cutoff? : Double, max_num_neighbors? : Int32) -&gt; (Array[Int32], Array[Int32]) raise @spec.Refused</pre>
+    <p class="api-doc">Construct directed radius-neighbor edges <code>(src, dst)</code> within Euclidean <code>cutoff</code>. Optionally caps neighbors per target node to <code>max_num_neighbors</code>.</p>
+  </article>
   <article class="api-item" id="moongl-random-walk-se" data-name="random_walk_se">
     <span class="api-kind">fn</span>
     <pre class="api-sig">pub fn random_walk_se(@data.GraphData, steps? : Int32) -&gt; @spec.Tensor raise @spec.Refused</pre>
     <p class="api-doc">Random-walk structural encoding (<code>RWSE</code>): diagonal of <code>P^1, P^2, ..., P^steps</code>.</p>
+  </article>
+  <article class="api-item" id="moongl-reptile-gnn-update" data-name="reptile_gnn_update">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn reptile_gnn_update(@spec.Tensor, @spec.Tensor, meta_lr? : Double) -&gt; @spec.Tensor</pre>
+    <p class="api-doc">Reptile outer-loop parameter update delegating directly to <code>@moondl/auto.reptile_update</code>.</p>
   </article>
   <article class="api-item" id="moongl-rotate-score" data-name="rotate_score">
     <span class="api-kind">fn</span>
@@ -196,6 +236,16 @@
     <pre class="api-sig">pub fn scatter_softmax(@spec.Tensor, Array[Int32], Int32) -&gt; @spec.Tensor raise @spec.Refused</pre>
     <p class="api-doc">Numerically stable, differentiable segment softmax over destination node indices <code>dst_idx</code>. Registered via <code>@moonjax/spec.custom_vjp</code> with exact segment VJP: <code>g_i = s_i * (gy_i - sum_{j in seg(i)} gy_j * s_j)</code>.</p>
   </article>
+  <article class="api-item" id="moongl-spd-pe" data-name="spd_pe">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn spd_pe(@data.GraphData) -&gt; @spec.Tensor raise @spec.Refused</pre>
+    <p class="api-doc">All-pairs shortest-path distance matrix (<code>Graphormer</code> spatial bias) via BFS. Unreachable pairs are encoded as <code>-1.0</code>.</p>
+  </article>
+  <article class="api-item" id="moongl-to-hetero-aggr" data-name="to_hetero_aggr">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn to_hetero_aggr(Array[(String, @data.GraphData)], (@data.GraphData) -&gt; @spec.Tensor raise @spec.Refused) -&gt; @spec.Tensor raise @spec.Refused</pre>
+    <p class="api-doc">Lift a homogeneous graph message operator across multiple relation subgraphs (<code>to_hetero</code> style).</p>
+  </article>
   <article class="api-item" id="moongl-transe-score" data-name="transe_score">
     <span class="api-kind">fn</span>
     <pre class="api-sig">pub fn transe_score(ArrayView[Double], ArrayView[Double], ArrayView[Double]) -&gt; Double</pre>
@@ -204,12 +254,17 @@
   <article class="api-item" id="moongl-tune-gin-eps-pso" data-name="tune_gin_eps_pso">
     <span class="api-kind">fn</span>
     <pre class="api-sig">pub fn tune_gin_eps_pso(@data.GraphData, @spec.Tensor, @spec.Tensor, eps_min? : Double, eps_max? : Double, n_particles? : Int32, max_iter? : Int32, seed? : UInt64) -&gt; @auto.AutoGlResult raise @spec.Refused</pre>
-    <p class="api-doc">Tunes <code>GinConv</code> <code>eps</code> in <code>[eps_min, eps_max]</code> minimizing MSE against <code>target</code> using <code>moonopt/bo::solve_pso</code>.</p>
+    <p class="api-doc">Tunes <code>GinConv</code> <code>eps</code> in <code>[eps_min, eps_max]</code> minimizing MSE against <code>target</code> using <code>@swarm.solve_pso</code>.</p>
   </article>
   <article class="api-item" id="moongl-tune-gnn-tpe-asha" data-name="tune_gnn_tpe_asha">
     <span class="api-kind">fn</span>
     <pre class="api-sig">pub fn tune_gnn_tpe_asha((Double, Double) -&gt; Double, space? : @auto.GnnSpace, n_trials? : Int32, seed? : UInt64) -&gt; (Double, Double, Double) raise @spec.Refused</pre>
     <p class="api-doc">Tunes <code>(eps, alpha)</code> using <code>@moonopt/bo.TpeOptimizer</code> paired with <code>@moonopt/bo.AshaScheduler</code>.</p>
+  </article>
+  <article class="api-item" id="moongl-water-conformers" data-name="water_conformers">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn water_conformers() -&gt; (@data.GeomGraph, @data.GeomGraph) raise @spec.Refused</pre>
+    <p class="api-doc">Deterministic synthetic water-molecule conformer pair (<code>(eq_geom, bent_geom)</code>) with identical pairwise O-H bond lengths but distinct H-O-H bond angles.</p>
   </article>
   <article class="api-item" id="moongl-appnpconv" data-name="appnpconv">
     <span class="api-kind">using</span>
@@ -219,17 +274,22 @@
   <article class="api-item" id="moongl-autoglresult" data-name="autoglresult">
     <span class="api-kind">using</span>
     <pre class="api-sig">pub using @auto { type AutoGlResult }</pre>
-    <p class="api-doc">Result of AutoGL <code>GinConv</code> epsilon hyperparameter tuning via <code>moonopt/bo::solve_pso</code>.</p>
+    <p class="api-doc">Result of AutoGL <code>GinConv</code> epsilon hyperparameter tuning via <code>@swarm.solve_pso</code>.</p>
   </article>
   <article class="api-item" id="moongl-autographfeat" data-name="autographfeat">
     <span class="api-kind">using</span>
     <pre class="api-sig">pub using @auto { type AutoGraphFeat }</pre>
-    <p class="api-doc">Automatic graph feature enricher appending normalized degree + <code>random_walk_se</code>.</p>
+    <p class="api-doc">Automatic graph feature enricher appending degree + <code>random_walk_se</code>.</p>
   </article>
   <article class="api-item" id="moongl-batchgraph" data-name="batchgraph">
     <span class="api-kind">using</span>
     <pre class="api-sig">pub using @data { type BatchGraph }</pre>
     <p class="api-doc">Disjoint-union mini-batch graph produced by block-diagonal collation.</p>
+  </article>
+  <article class="api-item" id="moongl-bochnertimeenc" data-name="bochnertimeenc">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type BochnerTimeEnc }</pre>
+    <p class="api-doc">Bochner random Fourier harmonic encoder for continuous time deltas <code>delta_t</code>.</p>
   </article>
   <article class="api-item" id="moongl-chebconv" data-name="chebconv">
     <span class="api-kind">using</span>
@@ -246,6 +306,16 @@
     <pre class="api-sig">pub using @nn { type DiffPool }</pre>
     <p class="api-doc">Differentiable soft-cluster pooling (<code>DiffPool</code>) mapping <code>[N, F]</code> -&gt; <code>[K, F]</code> and <code>[K, K]</code>.</p>
   </article>
+  <article class="api-item" id="moongl-dimenet" data-name="dimenet">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type DimeNet }</pre>
+    <p class="api-doc">Directional message-passing molecular energy network (<code>DimeNet</code>) sensitive to bond angles.</p>
+  </article>
+  <article class="api-item" id="moongl-dynedgeconv" data-name="dynedgeconv">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type DynEdgeConv }</pre>
+    <p class="api-doc">Dynamic Graph CNN (<code>DGCNN</code>) layer rebuilding feature-space <code>k</code>-NN edges on each forward pass.</p>
+  </article>
   <article class="api-item" id="moongl-edgeconv" data-name="edgeconv">
     <span class="api-kind">using</span>
     <pre class="api-sig">pub using @nn { type EdgeConv }</pre>
@@ -254,17 +324,27 @@
   <article class="api-item" id="moongl-egnnconv" data-name="egnnconv">
     <span class="api-kind">using</span>
     <pre class="api-sig">pub using @nn { type EgnnConv }</pre>
-    <p class="api-doc">Exact <code>E(3)</code>-equivariant graph neural network layer (<code>EGNN</code>). Messages depend strictly on squared Euclidean distances <code>||pos_i - pos_j||^2</code>, guaranteeing exact scalar invariance and 3D vector equivariance under any orthogonal transformation <code>R</code> and translation <code>t</code>.</p>
+    <p class="api-doc">Exact <code>E(3)</code>-equivariant graph neural network layer (<code>EGNN</code>).</p>
+  </article>
+  <article class="api-item" id="moongl-fagcnconv" data-name="fagcnconv">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type FagcnConv }</pre>
+    <p class="api-doc">Frequency Adaptive Graph Convolution (<code>FAGCN</code>) supporting signed edge attention weights in <code>(-1, 1)</code> to adaptively blend low-pass smoothing and high-pass contrast for both homophilic and heterophilic graphs.</p>
+  </article>
+  <article class="api-item" id="moongl-forcefieldgnn" data-name="forcefieldgnn">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type ForceFieldGnn }</pre>
+    <p class="api-doc">Energy-conserving force-field wrapper computing exact conservative atomic forces <code>F(x) = -grad_x E(x)</code> via <code>@moonjax.grad</code>.</p>
   </article>
   <article class="api-item" id="moongl-gatconv" data-name="gatconv">
     <span class="api-kind">using</span>
     <pre class="api-sig">pub using @nn { type GatConv }</pre>
-    <p class="api-doc">Graph Attention Network layer (<code>GatConv</code>) and Relational GCN (<code>RgcnConv</code>).</p>
+    <p class="api-doc">Graph Attention Network layer (<code>GatConv</code>).</p>
   </article>
   <article class="api-item" id="moongl-gatv2conv" data-name="gatv2conv">
     <span class="api-kind">using</span>
     <pre class="api-sig">pub using @nn { type GatV2Conv }</pre>
-    <p class="api-doc">GATv2 dynamic graph attention layer using differentiable <code>@mp.scatter_softmax</code>.</p>
+    <p class="api-doc">Multi-head GATv2 dynamic graph attention layer with optional edge feature injection.</p>
   </article>
   <article class="api-item" id="moongl-gcn2conv" data-name="gcn2conv">
     <span class="api-kind">using</span>
@@ -291,6 +371,11 @@
     <pre class="api-sig">pub using @nn { type GineConv }</pre>
     <p class="api-doc">Edge-featured Graph Isomorphism Network (<code>GINEConv</code>).</p>
   </article>
+  <article class="api-item" id="moongl-glconfig" data-name="glconfig">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @data { type GlConfig }</pre>
+    <p class="api-doc">Unified graph learning configuration merged via <code>@moonknob</code> (<code>Preset &lt; GlConfig &lt; Flat</code>).</p>
+  </article>
   <article class="api-item" id="moongl-gnnexplainer" data-name="gnnexplainer">
     <span class="api-kind">using</span>
     <pre class="api-sig">pub using @nn { type GnnExplainer }</pre>
@@ -304,12 +389,12 @@
   <article class="api-item" id="moongl-gpslayer" data-name="gpslayer">
     <span class="api-kind">using</span>
     <pre class="api-sig">pub using @nn { type GpsLayer }</pre>
-    <p class="api-doc">Graph GPS (<code>GraphTransformer</code>) layer combining local <code>GcnConv</code> + global self-attention.</p>
+    <p class="api-doc">Modular Graph GPS (<code>GraphTransformer</code>) layer combining local <code>GcnConv</code> message passing with global scaled dot-product self-attention and optional <code>Graphormer</code>-style shortest-path spatial bias.</p>
   </article>
   <article class="api-item" id="moongl-graphdata" data-name="graphdata">
     <span class="api-kind">using</span>
     <pre class="api-sig">pub using @data { type GraphData }</pre>
-    <p class="api-doc">Homogeneous graph container storing node features <code>x</code> and COO edge list <code>(src, dst)</code>.</p>
+    <p class="api-doc">Homogeneous graph container storing node features <code>x</code>, COO edge list <code>(src, dst)</code>, and optional edge attributes <code>edge_attr</code>.</p>
   </article>
   <article class="api-item" id="moongl-graphdataset" data-name="graphdataset">
     <span class="api-kind">using</span>
@@ -332,32 +417,43 @@
   </article>
   <article class="api-item" id="moongl-graphlayer" data-name="graphlayer">
     <span class="api-kind">using</span>
-    <pre class="api-sig">pub using @nn { type GraphLayer }</pre>
-    <p class="api-doc">Adapter exposing any <code>@mp.MessagePassing</code> layer bound to a <code>GraphData</code> as a <code>@moondl/module.Module</code> so it plugs directly into <code>Sequential</code> / <code>MoeContainer</code>.</p>
+    <pre class="api-sig">pub using @mp { type GraphLayer }</pre>
+    <p class="api-doc">Adapter exposing any <code>MessagePassing</code> layer bound to a <code>GraphData</code> as a <code>@moondl/module.Module</code> so it plugs directly into <code>Sequential</code> / <code>MoeContainer</code>.</p>
   </article>
   <article class="api-item" id="moongl-graphsaintsampler" data-name="graphsaintsampler">
     <span class="api-kind">using</span>
     <pre class="api-sig">pub using @sample { type GraphSaintSampler }</pre>
     <p class="api-doc">GraphSAINT random-walk / node-budget subgraph sampler with unbiased normalization weights.</p>
   </article>
+  <article class="api-item" id="moongl-hanconv" data-name="hanconv">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type HanConv }</pre>
+    <p class="api-doc">Hierarchical Attention Network (<code>HAN</code>) combining node-level and semantic-level attention across meta-path / edge-type subgraphs.</p>
+  </article>
   <article class="api-item" id="moongl-heterographdata" data-name="heterographdata">
     <span class="api-kind">using</span>
     <pre class="api-sig">pub using @data { type HeteroGraphData }</pre>
+    <p class="api-doc">Heterogeneous multi-type graph container storing node features by type and COO edge lists keyed by <code>&quot;src_type:rel_type:dst_type&quot;</code>.</p>
   </article>
   <article class="api-item" id="moongl-hgtconv" data-name="hgtconv">
     <span class="api-kind">using</span>
     <pre class="api-sig">pub using @nn { type HgtConv }</pre>
     <p class="api-doc">Heterogeneous Graph Transformer layer (<code>HGTConv</code>) operating over <code>HeteroGraphData</code>.</p>
   </article>
+  <article class="api-item" id="moongl-hyperattn" data-name="hyperattn">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type HyperAttn }</pre>
+    <p class="api-doc">Attention-weighted hypergraph convolution (<code>HypergraphAttention</code>).</p>
+  </article>
   <article class="api-item" id="moongl-hypergraphconv" data-name="hypergraphconv">
     <span class="api-kind">using</span>
     <pre class="api-sig">pub using @nn { type HypergraphConv }</pre>
-    <p class="api-doc">Hypergraph convolution (<code>D_v^{-1/2} H D_e^{-1} H^T D_v^{-1/2} X W</code>).</p>
+    <p class="api-doc">Hypergraph convolution (<code>D_v^{-1/2} H W D_e^{-1} H^T D_v^{-1/2} X W_l</code>).</p>
   </article>
   <article class="api-item" id="moongl-hypergraphdata" data-name="hypergraphdata">
     <span class="api-kind">using</span>
     <pre class="api-sig">pub using @data { type HypergraphData }</pre>
-    <p class="api-doc">Higher-order hypergraph storing node-to-hyperedge incidence pairs.</p>
+    <p class="api-doc">Higher-order hypergraph storing node-to-hyperedge incidence pairs and optional hyperedge weights.</p>
   </article>
   <article class="api-item" id="moongl-jkmode" data-name="jkmode">
     <span class="api-kind">using</span>
@@ -368,19 +464,49 @@
     <pre class="api-sig">pub using @nn { type JumpingKnowledge }</pre>
     <p class="api-doc">Jumping Knowledge multi-layer representation aggregator.</p>
   </article>
+  <article class="api-item" id="moongl-kgekind" data-name="kgekind">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type KgeKind }</pre>
+  </article>
+  <article class="api-item" id="moongl-kgemodel" data-name="kgemodel">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type KgeModel }</pre>
+    <p class="api-doc">Trainable knowledge-graph embedding model holding entity &amp; relation tables.</p>
+  </article>
+  <article class="api-item" id="moongl-linksampler" data-name="linksampler">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @sample { type LinkSampler }</pre>
+    <p class="api-doc">Leak-free link prediction sampler: strips all target supervision edges (both directions) from the message-passing graph so models cannot cheat via direct self-shortcuts.</p>
+  </article>
+  <article class="api-item" id="moongl-mixhopconv" data-name="mixhopconv">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type MixHopConv }</pre>
+    <p class="api-doc">MixHop higher-order graph convolution concatenating <code>P^0 X W_0, P^1 X W_1, ..., P^{K-1} X W_{K-1}</code>.</p>
+  </article>
   <article class="api-item" id="moongl-negativeedgesampler" data-name="negativeedgesampler">
     <span class="api-kind">using</span>
     <pre class="api-sig">pub using @sample { type NegativeEdgeSampler }</pre>
-    <p class="api-doc">Negative edge sampler avoiding existing positive edges with optional temperature weighting.</p>
+    <p class="api-doc">Negative edge sampler avoiding existing positive edges when <code>filter_existing=true</code>.</p>
+  </article>
+  <article class="api-item" id="moongl-neighborloader" data-name="neighborloader">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @sample { type NeighborLoader }</pre>
+    <p class="api-doc">Streaming mini-batch neighbor loader over a <code>GraphData</code> with resumable <code>cursor</code>.</p>
   </article>
   <article class="api-item" id="moongl-neighborsampler" data-name="neighborsampler">
     <span class="api-kind">using</span>
     <pre class="api-sig">pub using @sample { type NeighborSampler }</pre>
+    <p class="api-doc">Fixed-fanout neighbor sampler supporting both single-hop <code>sample</code> and multi-hop <code>sample_multihop</code>.</p>
   </article>
   <article class="api-item" id="moongl-painnlayer" data-name="painnlayer">
     <span class="api-kind">using</span>
     <pre class="api-sig">pub using @nn { type PaiNnLayer }</pre>
     <p class="api-doc">Equivariant scalar + 3D vector message-passing layer (<code>PaiNN</code>).</p>
+  </article>
+  <article class="api-item" id="moongl-pgexplainer" data-name="pgexplainer">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type PgExplainer }</pre>
+    <p class="api-doc">Inductive parameterized graph explainer (<code>PGExplainer</code>) scoring any unseen graph&#x27;s edges in <code>O(E)</code> via a shared linear head over concatenated endpoint embeddings <code>[h_u || h_v]</code>.</p>
   </article>
   <article class="api-item" id="moongl-pnaaggregator" data-name="pnaaggregator">
     <span class="api-kind">using</span>
@@ -400,27 +526,46 @@
   <article class="api-item" id="moongl-rgcnconv" data-name="rgcnconv">
     <span class="api-kind">using</span>
     <pre class="api-sig">pub using @nn { type RgcnConv }</pre>
-    <p class="api-doc">Relational GCN (<code>RGCNConv</code>) aggregating per-relation typed message transformations.</p>
+    <p class="api-doc">Relational GCN (<code>RGCNConv</code>) with optional basis decomposition <code>num_bases</code> to prevent parameter explosion on multi-relational graphs.</p>
   </article>
   <article class="api-item" id="moongl-sagpool" data-name="sagpool">
     <span class="api-kind">using</span>
     <pre class="api-sig">pub using @nn { type SagPool }</pre>
     <p class="api-doc">Self-Attention Graph Pooling (<code>SAGPool</code>) computing node scores via a <code>GcnConv</code>.</p>
   </article>
+  <article class="api-item" id="moongl-sageaggr" data-name="sageaggr">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type SageAggr }</pre>
+  </article>
   <article class="api-item" id="moongl-sageconv" data-name="sageconv">
     <span class="api-kind">using</span>
     <pre class="api-sig">pub using @nn { type SageConv }</pre>
-    <p class="api-doc">GraphSAGE layer (<code>X W_self + mean(X_nbr) W_nbr</code>).</p>
+    <p class="api-doc">GraphSAGE layer (<code>X W_self + aggr(X_nbr) W_nbr</code>).</p>
   </article>
   <article class="api-item" id="moongl-saintsubgraph" data-name="saintsubgraph">
     <span class="api-kind">using</span>
     <pre class="api-sig">pub using @sample { type SaintSubgraph }</pre>
     <p class="api-doc">Induced subgraph accompanied by Horvitz-Thompson normalization weights.</p>
   </article>
+  <article class="api-item" id="moongl-schnet" data-name="schnet">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type SchNet }</pre>
+    <p class="api-doc">Continuous-filter radial basis molecular energy network (<code>SchNet</code>).</p>
+  </article>
+  <article class="api-item" id="moongl-seallink" data-name="seallink">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type SealLink }</pre>
+    <p class="api-doc">Enclosing-subgraph <code>SEAL</code> link predictor injecting <code>DRNL</code> structural labels into a <code>GcnConv</code> encoder and pooling to a calibrated link probability.</p>
+  </article>
   <article class="api-item" id="moongl-sgcconv" data-name="sgcconv">
     <span class="api-kind">using</span>
     <pre class="api-sig">pub using @nn { type SgcConv }</pre>
     <p class="api-doc">Simplified Graph Convolution (<code>S^K X W</code>).</p>
+  </article>
+  <article class="api-item" id="moongl-tempsampler" data-name="tempsampler">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @sample { type TempSampler }</pre>
+    <p class="api-doc">Causal temporal neighbor sampler strictly retaining historical edges with <code>ts &lt;= seed_ts</code>.</p>
   </article>
   <article class="api-item" id="moongl-temporalgraph" data-name="temporalgraph">
     <span class="api-kind">using</span>
@@ -430,6 +575,11 @@
   <article class="api-item" id="moongl-tensor" data-name="tensor">
     <span class="api-kind">using</span>
     <pre class="api-sig">pub using @spec { type Tensor }</pre>
+  </article>
+  <article class="api-item" id="moongl-tgatconv" data-name="tgatconv">
+    <span class="api-kind">using</span>
+    <pre class="api-sig">pub using @nn { type TgatConv }</pre>
+    <p class="api-doc">Continuous-time Temporal Graph Attention (<code>TGAT</code>) combining Bochner time encoding with scaled dot-product attention over historical event edges.</p>
   </article>
   <article class="api-item" id="moongl-tgnmemory" data-name="tgnmemory">
     <span class="api-kind">using</span>
@@ -451,7 +601,7 @@
   <div class="api-pkg-head">
     <h2>moonbitstack/moongl/data</h2>
     <p class="role">Graph containers (CSR/COO, heterogeneous, hypergraph, temporal, geometric, padded batches), positional encodings, datasets and link metrics.</p>
-    <span class="count">39 entries</span>
+    <span class="count">48 entries</span>
   </div>
   <article class="api-item" id="data-ba-house-motif" data-name="ba_house_motif">
     <span class="api-kind">fn</span>
@@ -473,10 +623,25 @@
     <pre class="api-sig">pub fn from_relational(@dataset.RelationalDataset, cutoff_time? : Int64) -&gt; HeteroGraphData raise @spec.Refused</pre>
     <p class="api-doc">Construct a <code>HeteroGraphData</code> directly from a <code>@moondata/dataset.RelationalDataset</code>, honoring <code>cutoff_time</code> temporal leakage guards via <code>rel.as_of(...)</code>.</p>
   </article>
+  <article class="api-item" id="data-gl-config-resolve" data-name="gl_config_resolve">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn gl_config_resolve(config? : GlConfig, fanouts? : Array[Int32], max_padded_nodes? : Int32, max_padded_edges? : Int32, pe_steps? : Int32, neg_ratio? : Int32, seed? : UInt64) -&gt; (GlConfig, @moonknob.Provenance) raise @spec.Refused</pre>
+    <p class="api-doc">Three-tier <code>@moonknob</code> precedence merge: <code>Preset &lt; config &lt; flat overrides</code>.</p>
+  </article>
+  <article class="api-item" id="data-gl-config-schema" data-name="gl_config_schema">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn gl_config_schema() -&gt; @moonknob.KnobSchema</pre>
+    <p class="api-doc">Introspection schema describing every <code>GlConfig</code> knob for docs and CLI generation.</p>
+  </article>
+  <article class="api-item" id="data-knn-graph-3d" data-name="knn_graph_3d">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn knn_graph_3d(@spec.Tensor, k? : Int32) -&gt; (Array[Int32], Array[Int32]) raise @spec.Refused</pre>
+    <p class="api-doc">Construct directed 3D k-nearest-neighbor edges <code>(src, dst)</code> for every point.</p>
+  </article>
   <article class="api-item" id="data-laplacian-pe" data-name="laplacian_pe">
     <span class="api-kind">fn</span>
-    <pre class="api-sig">pub fn laplacian_pe(GraphData, k? : Int32) -&gt; @spec.Tensor raise @spec.Refused</pre>
-    <p class="api-doc">Symmetric normalized Laplacian positional encoding (<code>LapPE</code>) using Jacobi eigendecomposition.</p>
+    <pre class="api-sig">pub fn laplacian_pe(GraphData, k? : Int32, sign_flip? : Bool, seed? : UInt64) -&gt; @spec.Tensor raise @spec.Refused</pre>
+    <p class="api-doc">Symmetric normalized Laplacian positional encoding (<code>LapPE</code>) using Jacobi eigendecomposition. Set <code>sign_flip=true</code> during training to randomly flip eigenvector signs using <code>seed</code>.</p>
   </article>
   <article class="api-item" id="data-link-hits-at-k" data-name="link_hits_at_k">
     <span class="api-kind">fn</span>
@@ -493,6 +658,11 @@
     <pre class="api-sig">pub fn pad_graphs(ArrayView[GraphData], n_node~ : Int32, n_edge~ : Int32) -&gt; PaddedBatch raise @spec.Refused</pre>
     <p class="api-doc">Pad an array of variable-size graphs with a dummy absorbing graph up to fixed <code>(n_node, n_edge)</code>.</p>
   </article>
+  <article class="api-item" id="data-radius-graph" data-name="radius_graph">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn radius_graph(@spec.Tensor, cutoff? : Double, max_num_neighbors? : Int32) -&gt; (Array[Int32], Array[Int32]) raise @spec.Refused</pre>
+    <p class="api-doc">Construct directed radius-neighbor edges <code>(src, dst)</code> within Euclidean <code>cutoff</code>. Optionally caps neighbors per target node to <code>max_num_neighbors</code>.</p>
+  </article>
   <article class="api-item" id="data-random-walk-se" data-name="random_walk_se">
     <span class="api-kind">fn</span>
     <pre class="api-sig">pub fn random_walk_se(GraphData, steps? : Int32) -&gt; @spec.Tensor raise @spec.Refused</pre>
@@ -500,13 +670,23 @@
   </article>
   <article class="api-item" id="data-sbm-graph" data-name="sbm_graph">
     <span class="api-kind">fn</span>
-    <pre class="api-sig">pub fn sbm_graph(Int32, n_blocks? : Int32, feat_dim? : Int32) -&gt; (GraphData, Array[Int32]) raise @spec.Refused</pre>
-    <p class="api-doc">Deterministic Stochastic Block Model synthetic graph generator (<code>sbm_graph</code>).</p>
+    <pre class="api-sig">pub fn sbm_graph(Int32, n_blocks? : Int32, feat_dim? : Int32, p_in? : Double, p_out? : Double, seed? : UInt64) -&gt; (GraphData, Array[Int32]) raise @spec.Refused</pre>
+    <p class="api-doc">Deterministic Stochastic Block Model synthetic graph generator (<code>sbm_graph</code>). Set <code>p_in &lt; p_out</code> to construct heterophilic graphs.</p>
+  </article>
+  <article class="api-item" id="data-spd-pe" data-name="spd_pe">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn spd_pe(GraphData) -&gt; @spec.Tensor raise @spec.Refused</pre>
+    <p class="api-doc">All-pairs shortest-path distance matrix (<code>Graphormer</code> spatial bias) via BFS. Unreachable pairs are encoded as <code>-1.0</code>.</p>
   </article>
   <article class="api-item" id="data-unpad-preds" data-name="unpad_preds">
     <span class="api-kind">fn</span>
     <pre class="api-sig">pub fn unpad_preds(PaddedBatch, ArrayView[Double]) -&gt; Array[Double]</pre>
     <p class="api-doc">Strip padded dummy nodes returning only predictions for real nodes <code>[0, real_nodes)</code>.</p>
+  </article>
+  <article class="api-item" id="data-water-conformers" data-name="water_conformers">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn water_conformers() -&gt; (GeomGraph, GeomGraph) raise @spec.Refused</pre>
+    <p class="api-doc">Deterministic synthetic water-molecule conformer pair (<code>(eq_geom, bent_geom)</code>) with identical pairwise O-H bond lengths but distinct H-O-H bond angles.</p>
   </article>
   <article class="api-item" id="data-wl-hard-pair" data-name="wl_hard_pair">
     <span class="api-kind">fn</span>
@@ -552,6 +732,22 @@
     <span class="api-kind">fn</span>
     <pre class="api-sig">pub fn GeomGraph::new(Int32, Array[Int32], Array[Int32], @spec.Tensor, @spec.Tensor) -&gt; Self raise @spec.Refused</pre>
   </article>
+  <article class="api-item" id="data-glconfig" data-name="glconfig">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub(all) struct GlConfig {
+  fanouts : Array[Int32]
+  max_padded_nodes : Int32
+  max_padded_edges : Int32
+  pe_steps : Int32
+  neg_ratio : Int32
+  seed : UInt64
+}</pre>
+    <p class="api-doc">Unified graph learning configuration merged via <code>@moonknob</code> (<code>Preset &lt; GlConfig &lt; Flat</code>).</p>
+  </article>
+  <article class="api-item" id="data-glconfig-default" data-name="glconfig::default">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn GlConfig::default() -&gt; Self</pre>
+  </article>
   <article class="api-item" id="data-graphdata" data-name="graphdata">
     <span class="api-kind">struct</span>
     <pre class="api-sig">pub struct GraphData {
@@ -559,12 +755,13 @@
   edge_src : Array[Int32]
   edge_dst : Array[Int32]
   x : @spec.Tensor
+  edge_attr : @spec.Tensor?
 }</pre>
-    <p class="api-doc">Homogeneous graph container storing node features <code>x</code> and COO edge list <code>(src, dst)</code>.</p>
+    <p class="api-doc">Homogeneous graph container storing node features <code>x</code>, COO edge list <code>(src, dst)</code>, and optional edge attributes <code>edge_attr</code>.</p>
   </article>
   <article class="api-item" id="data-graphdata-new" data-name="graphdata::new">
     <span class="api-kind">fn</span>
-    <pre class="api-sig">pub fn GraphData::new(Int32, Array[Int32], Array[Int32], @spec.Tensor) -&gt; Self raise @spec.Refused</pre>
+    <pre class="api-sig">pub fn GraphData::new(Int32, Array[Int32], Array[Int32], @spec.Tensor, edge_attr? : @spec.Tensor) -&gt; Self raise @spec.Refused</pre>
   </article>
   <article class="api-item" id="data-graphdata-symmetric-norm-adj" data-name="graphdata::symmetric_norm_adj">
     <span class="api-kind">fn</span>
@@ -605,6 +802,7 @@
   node_feats : Map[String, @spec.Tensor]
   edge_types : Map[String, (Array[Int32], Array[Int32])]
 }</pre>
+    <p class="api-doc">Heterogeneous multi-type graph container storing node features by type and COO edge lists keyed by <code>&quot;src_type:rel_type:dst_type&quot;</code>.</p>
   </article>
   <article class="api-item" id="data-heterographdata-add-edge-type" data-name="heterographdata::add_edge_type">
     <span class="api-kind">fn</span>
@@ -633,13 +831,19 @@
   num_hyperedges : Int32
   incidence_node : Array[Int32]
   incidence_edge : Array[Int32]
+  edge_weight : Array[Double]?
   x : @spec.Tensor
 }</pre>
-    <p class="api-doc">Higher-order hypergraph storing node-to-hyperedge incidence pairs.</p>
+    <p class="api-doc">Higher-order hypergraph storing node-to-hyperedge incidence pairs and optional hyperedge weights.</p>
   </article>
   <article class="api-item" id="data-hypergraphdata-new" data-name="hypergraphdata::new">
     <span class="api-kind">fn</span>
-    <pre class="api-sig">pub fn HypergraphData::new(Int32, Int32, Array[Int32], Array[Int32], @spec.Tensor) -&gt; Self raise @spec.Refused</pre>
+    <pre class="api-sig">pub fn HypergraphData::new(Int32, Int32, Array[Int32], Array[Int32], @spec.Tensor, edge_weight? : Array[Double]) -&gt; Self raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="data-hypergraphdata-norm-propagation" data-name="hypergraphdata::norm_propagation">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn HypergraphData::norm_propagation(Self) -&gt; @spec.Tensor raise @spec.Refused</pre>
+    <p class="api-doc">Compute the symmetric doubly-normalized incidence operator <code>D_v^{-1/2} H W D_e^{-1} H^T D_v^{-1/2}</code> as a dense <code>[N, N]</code> tensor.</p>
   </article>
   <article class="api-item" id="data-paddedbatch" data-name="paddedbatch">
     <span class="api-kind">struct</span>
@@ -680,7 +884,7 @@
   <div class="api-pkg-head">
     <h2>moonbitstack/moongl/mp</h2>
     <p class="role">MessagePassing contract, differentiable scatter operators and PNA aggregation.</p>
-    <span class="count">9 entries</span>
+    <span class="count">10 entries</span>
   </div>
   <article class="api-item" id="mp-scatter-add" data-name="scatter_add">
     <span class="api-kind">fn</span>
@@ -704,6 +908,15 @@
     <span class="api-kind">fn</span>
     <pre class="api-sig">pub fn scatter_softmax(@spec.Tensor, Array[Int32], Int32) -&gt; @spec.Tensor raise @spec.Refused</pre>
     <p class="api-doc">Numerically stable, differentiable segment softmax over destination node indices <code>dst_idx</code>. Registered via <code>@moonjax/spec.custom_vjp</code> with exact segment VJP: <code>g_i = s_i * (gy_i - sum_{j in seg(i)} gy_j * s_j)</code>.</p>
+  </article>
+  <article class="api-item" id="mp-graphlayer" data-name="graphlayer">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct GraphLayer[L] {
+  layer : L
+  graph : @data.GraphData
+  name : String
+}</pre>
+    <p class="api-doc">Adapter exposing any <code>MessagePassing</code> layer bound to a <code>GraphData</code> as a <code>@moondl/module.Module</code> so it plugs directly into <code>Sequential</code> / <code>MoeContainer</code>.</p>
   </article>
   <article class="api-item" id="mp-pnaaggregator" data-name="pnaaggregator">
     <span class="api-kind">struct</span>
@@ -732,8 +945,18 @@
   <div class="api-pkg-head">
     <h2>moonbitstack/moongl/sample</h2>
     <p class="role">Neighbour, ClusterGCN, GraphSAINT, negative-edge and episodic samplers.</p>
-    <span class="count">18 entries</span>
+    <span class="count">32 entries</span>
   </div>
+  <article class="api-item" id="sample-bucket-quota" data-name="bucket_quota">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn bucket_quota(Int32, min_quota? : Int32) -&gt; Int32</pre>
+    <p class="api-doc">Round <code>count</code> up to the smallest power-of-two bucket &gt;= <code>min_quota</code>, capping static-shape JIT specialization count.</p>
+  </article>
+  <article class="api-item" id="sample-bucketed-pad-collate" data-name="bucketed_pad_collate">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn bucketed_pad_collate(ArrayView[@data.GraphData], min_node_quota? : Int32, min_edge_quota? : Int32) -&gt; @data.PaddedBatch raise @spec.Refused</pre>
+    <p class="api-doc">Collate variable-size graphs into a power-of-two bucketed <code>PaddedBatch</code>, guaranteeing at most <code>O(log N)</code> distinct static shapes under <code>moonjax.jit</code>.</p>
+  </article>
   <article class="api-item" id="sample-cluster-gcn-partition" data-name="cluster_gcn_partition">
     <span class="api-kind">fn</span>
     <pre class="api-sig">pub fn cluster_gcn_partition(@data.GraphData, Int32) -&gt; Array[Array[Int32]]</pre>
@@ -797,20 +1020,67 @@
     <span class="api-kind">fn</span>
     <pre class="api-sig">pub fn GraphSaintSampler::sample(Self, @data.GraphData) -&gt; SaintSubgraph raise @spec.Refused</pre>
   </article>
+  <article class="api-item" id="sample-linksampler" data-name="linksampler">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct LinkSampler {
+  undirected : Bool
+}</pre>
+    <p class="api-doc">Leak-free link prediction sampler: strips all target supervision edges (both directions) from the message-passing graph so models cannot cheat via direct self-shortcuts.</p>
+  </article>
+  <article class="api-item" id="sample-linksampler-new" data-name="linksampler::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn LinkSampler::new(undirected? : Bool) -&gt; Self</pre>
+  </article>
+  <article class="api-item" id="sample-linksampler-strip-targets" data-name="linksampler::strip_targets">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn LinkSampler::strip_targets(Self, @data.GraphData, ArrayView[Int32], ArrayView[Int32]) -&gt; @data.GraphData raise @spec.Refused</pre>
+  </article>
   <article class="api-item" id="sample-negativeedgesampler" data-name="negativeedgesampler">
     <span class="api-kind">struct</span>
     <pre class="api-sig">pub struct NegativeEdgeSampler {
   seed : UInt64
+  filter_existing : Bool
 }</pre>
-    <p class="api-doc">Negative edge sampler avoiding existing positive edges with optional temperature weighting.</p>
+    <p class="api-doc">Negative edge sampler avoiding existing positive edges when <code>filter_existing=true</code>.</p>
   </article>
   <article class="api-item" id="sample-negativeedgesampler-new" data-name="negativeedgesampler::new">
     <span class="api-kind">fn</span>
-    <pre class="api-sig">pub fn NegativeEdgeSampler::new(seed? : UInt64) -&gt; Self</pre>
+    <pre class="api-sig">pub fn NegativeEdgeSampler::new(seed? : UInt64, filter_existing? : Bool) -&gt; Self</pre>
   </article>
   <article class="api-item" id="sample-negativeedgesampler-sample" data-name="negativeedgesampler::sample">
     <span class="api-kind">fn</span>
     <pre class="api-sig">pub fn NegativeEdgeSampler::sample(Self, @data.GraphData, Int32) -&gt; (Array[Int32], Array[Int32])</pre>
+  </article>
+  <article class="api-item" id="sample-neighborloader" data-name="neighborloader">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct NeighborLoader {
+  graph : @data.GraphData
+  seeds : Array[Int32]
+  fanouts : Array[Int32]
+  batch_size : Int32
+  mut cursor : Int32
+  seed : UInt64
+}</pre>
+    <p class="api-doc">Streaming mini-batch neighbor loader over a <code>GraphData</code> with resumable <code>cursor</code>.</p>
+  </article>
+  <article class="api-item" id="sample-neighborloader-cursor" data-name="neighborloader::cursor">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn NeighborLoader::cursor(Self) -&gt; Int32</pre>
+    <p class="api-doc">Current seed cursor for checkpointing / resuming iteration.</p>
+  </article>
+  <article class="api-item" id="sample-neighborloader-new" data-name="neighborloader::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn NeighborLoader::new(@data.GraphData, Array[Int32], fanouts? : Array[Int32], batch_size? : Int32, seed? : UInt64) -&gt; Self</pre>
+  </article>
+  <article class="api-item" id="sample-neighborloader-next-batch" data-name="neighborloader::next_batch">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn NeighborLoader::next_batch(Self) -&gt; (Array[Int32], @data.GraphData)? raise @spec.Refused</pre>
+    <p class="api-doc">Yield the next induced subgraph batch <code>(batch_seeds, subgraph)</code> or <code>None</code> when exhausted.</p>
+  </article>
+  <article class="api-item" id="sample-neighborloader-reset" data-name="neighborloader::reset">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn NeighborLoader::reset(Self, cursor? : Int32) -&gt; Unit</pre>
+    <p class="api-doc">Reset loader iteration back to <code>cursor = 0</code> (or a saved checkpoint).</p>
   </article>
   <article class="api-item" id="sample-neighborsampler" data-name="neighborsampler">
     <span class="api-kind">struct</span>
@@ -818,6 +1088,7 @@
   fanout : Int32
   seed : UInt64
 }</pre>
+    <p class="api-doc">Fixed-fanout neighbor sampler supporting both single-hop <code>sample</code> and multi-hop <code>sample_multihop</code>.</p>
   </article>
   <article class="api-item" id="sample-neighborsampler-new" data-name="neighborsampler::new">
     <span class="api-kind">fn</span>
@@ -826,6 +1097,11 @@
   <article class="api-item" id="sample-neighborsampler-sample" data-name="neighborsampler::sample">
     <span class="api-kind">fn</span>
     <pre class="api-sig">pub fn NeighborSampler::sample(Self, @data.GraphData, Array[Int32]) -&gt; (Array[Int32], Array[Int32])</pre>
+  </article>
+  <article class="api-item" id="sample-neighborsampler-sample-multihop" data-name="neighborsampler::sample_multihop">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn NeighborSampler::sample_multihop(Self, @data.GraphData, Array[Int32], Array[Int32]) -&gt; Array[(Array[Int32], Array[Int32])]</pre>
+    <p class="api-doc">Multi-hop neighbor sampler returning per-hop sampled <code>(src, dst)</code> edge lists ordered from the seed frontier outward.</p>
   </article>
   <article class="api-item" id="sample-saintsubgraph" data-name="saintsubgraph">
     <span class="api-kind">struct</span>
@@ -837,12 +1113,28 @@
 }</pre>
     <p class="api-doc">Induced subgraph accompanied by Horvitz-Thompson normalization weights.</p>
   </article>
+  <article class="api-item" id="sample-tempsampler" data-name="tempsampler">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct TempSampler {
+  fanout : Int32
+  seed : UInt64
+}</pre>
+    <p class="api-doc">Causal temporal neighbor sampler strictly retaining historical edges with <code>ts &lt;= seed_ts</code>.</p>
+  </article>
+  <article class="api-item" id="sample-tempsampler-new" data-name="tempsampler::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn TempSampler::new(fanout? : Int32, seed? : UInt64) -&gt; Self</pre>
+  </article>
+  <article class="api-item" id="sample-tempsampler-sample" data-name="tempsampler::sample">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn TempSampler::sample(Self, @data.TemporalGraph, Array[Int32], Int64) -&gt; (Array[Int32], Array[Int32], Array[Int64])</pre>
+  </article>
 </section>
 <section class="api-pkg" id="nn" data-pkg="moonbitstack/moongl/nn">
   <div class="api-pkg-head">
     <h2>moonbitstack/moongl/nn</h2>
     <p class="role">The GNN layer zoo: GCN family, SAGE, GAT/GATv2, GIN/GINE, PNA, hypergraph, relational, HGT, GPS, 3D equivariant and pooling layers, KG scorers and GnnExplainer.</p>
-    <span class="count">81 entries</span>
+    <span class="count">123 entries</span>
   </div>
   <article class="api-item" id="nn-complex-score" data-name="complex_score">
     <span class="api-kind">fn</span>
@@ -857,6 +1149,11 @@
     <span class="api-kind">fn</span>
     <pre class="api-sig">pub fn dimenet_angular_basis(Double, Double, cutoff? : Double) -&gt; Array[Double]</pre>
     <p class="api-doc"><code>DimeNet</code> spherical-Bessel + Legendre angular message signature distinguishing bond angles.</p>
+  </article>
+  <article class="api-item" id="nn-dirichlet-energy" data-name="dirichlet_energy">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn dirichlet_energy(@data.GraphData, @spec.Tensor) -&gt; Double raise @spec.Refused</pre>
+    <p class="api-doc">Normalized Dirichlet energy <code>sum_{(u,v) in E} ||x_u - x_v||^2 / (2 * N)</code> measuring oversmoothing.</p>
   </article>
   <article class="api-item" id="nn-distmult-score" data-name="distmult_score">
     <span class="api-kind">fn</span>
@@ -933,6 +1230,22 @@
     <span class="api-kind">fn</span>
     <pre class="api-sig">pub fn AppnpConv::new(k? : Int32, alpha? : Double) -&gt; Self</pre>
   </article>
+  <article class="api-item" id="nn-bochnertimeenc" data-name="bochnertimeenc">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct BochnerTimeEnc {
+  freqs : Array[Double]
+}</pre>
+    <p class="api-doc">Bochner random Fourier harmonic encoder for continuous time deltas <code>delta_t</code>.</p>
+  </article>
+  <article class="api-item" id="nn-bochnertimeenc-encode" data-name="bochnertimeenc::encode">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn BochnerTimeEnc::encode(Self, Double) -&gt; Array[Double]</pre>
+    <p class="api-doc">Encode scalar time delta <code>dt</code> into <code>[cos(w_1 dt), sin(w_1 dt), ...]</code> scaled by <code>1 / sqrt(half)</code>.</p>
+  </article>
+  <article class="api-item" id="nn-bochnertimeenc-new" data-name="bochnertimeenc::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn BochnerTimeEnc::new(dim? : Int32, seed? : UInt64) -&gt; Self</pre>
+  </article>
   <article class="api-item" id="nn-chebconv" data-name="chebconv">
     <span class="api-kind">struct</span>
     <pre class="api-sig">pub struct ChebConv {
@@ -952,6 +1265,11 @@
 }</pre>
     <p class="api-doc">Differentiable soft-cluster pooling (<code>DiffPool</code>) mapping <code>[N, F]</code> -&gt; <code>[K, F]</code> and <code>[K, K]</code>.</p>
   </article>
+  <article class="api-item" id="nn-diffpool-aux-loss" data-name="diffpool::aux_loss">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn DiffPool::aux_loss(Self, @data.GraphData, @spec.Tensor) -&gt; (Double, Double) raise @spec.Refused</pre>
+    <p class="api-doc">Compute DiffPool auxiliary <code>(link_recon_loss, entropy_loss)</code> regularizers.</p>
+  </article>
   <article class="api-item" id="nn-diffpool-forward" data-name="diffpool::forward">
     <span class="api-kind">fn</span>
     <pre class="api-sig">pub fn DiffPool::forward(Self, @data.GraphData, @spec.Tensor) -&gt; (@spec.Tensor, @spec.Tensor) raise @spec.Refused</pre>
@@ -959,6 +1277,39 @@
   <article class="api-item" id="nn-diffpool-new" data-name="diffpool::new">
     <span class="api-kind">fn</span>
     <pre class="api-sig">pub fn DiffPool::new(Int32, Int32, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-dimenet" data-name="dimenet">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct DimeNet {
+  cutoff : Double
+  ang_lin : @moonbitstack/moondl/nn.Linear
+  energy_lin : @moonbitstack/moondl/nn.Linear
+}</pre>
+    <p class="api-doc">Directional message-passing molecular energy network (<code>DimeNet</code>) sensitive to bond angles.</p>
+  </article>
+  <article class="api-item" id="nn-dimenet-forward-energy" data-name="dimenet::forward_energy">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn DimeNet::forward_energy(Self, @data.GeomGraph) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-dimenet-new" data-name="dimenet::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn DimeNet::new(Int32, cutoff? : Double, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-dynedgeconv" data-name="dynedgeconv">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct DynEdgeConv {
+  k : Int32
+  conv : EdgeConv
+}</pre>
+    <p class="api-doc">Dynamic Graph CNN (<code>DGCNN</code>) layer rebuilding feature-space <code>k</code>-NN edges on each forward pass.</p>
+  </article>
+  <article class="api-item" id="nn-dynedgeconv-forward" data-name="dynedgeconv::forward">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn DynEdgeConv::forward(Self, @spec.Tensor) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-dynedgeconv-new" data-name="dynedgeconv::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn DynEdgeConv::new(Int32, Int32, k? : Int32, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
   </article>
   <article class="api-item" id="nn-edgeconv" data-name="edgeconv">
     <span class="api-kind">struct</span>
@@ -978,7 +1329,7 @@
   coord_w : Double
   node_lin : @moonbitstack/moondl/nn.Linear
 }</pre>
-    <p class="api-doc">Exact <code>E(3)</code>-equivariant graph neural network layer (<code>EGNN</code>). Messages depend strictly on squared Euclidean distances <code>||pos_i - pos_j||^2</code>, guaranteeing exact scalar invariance and 3D vector equivariance under any orthogonal transformation <code>R</code> and translation <code>t</code>.</p>
+    <p class="api-doc">Exact <code>E(3)</code>-equivariant graph neural network layer (<code>EGNN</code>).</p>
   </article>
   <article class="api-item" id="nn-egnnconv-forward" data-name="egnnconv::forward">
     <span class="api-kind">fn</span>
@@ -988,12 +1339,40 @@
     <span class="api-kind">fn</span>
     <pre class="api-sig">pub fn EgnnConv::new(Int32, edge_w? : Double, coord_w? : Double, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
   </article>
+  <article class="api-item" id="nn-fagcnconv" data-name="fagcnconv">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct FagcnConv {
+  eps : Double
+  att_lin : @moonbitstack/moondl/nn.Linear
+}</pre>
+    <p class="api-doc">Frequency Adaptive Graph Convolution (<code>FAGCN</code>) supporting signed edge attention weights in <code>(-1, 1)</code> to adaptively blend low-pass smoothing and high-pass contrast for both homophilic and heterophilic graphs.</p>
+  </article>
+  <article class="api-item" id="nn-fagcnconv-new" data-name="fagcnconv::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn FagcnConv::new(Int32, eps? : Double, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-forcefieldgnn" data-name="forcefieldgnn">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct ForceFieldGnn {
+  energy_fn : (@spec.Tensor) -&gt; @spec.Tensor raise @spec.Refused
+}</pre>
+    <p class="api-doc">Energy-conserving force-field wrapper computing exact conservative atomic forces <code>F(x) = -grad_x E(x)</code> via <code>@moonjax.grad</code>.</p>
+  </article>
+  <article class="api-item" id="nn-forcefieldgnn-forward" data-name="forcefieldgnn::forward">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn ForceFieldGnn::forward(Self, @spec.Tensor) -&gt; (@spec.Tensor, @spec.Tensor) raise @spec.Refused</pre>
+    <p class="api-doc">Evaluate <code>(energy, forces)</code> where <code>forces = -nabla_pos energy(pos)</code>.</p>
+  </article>
+  <article class="api-item" id="nn-forcefieldgnn-new" data-name="forcefieldgnn::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn ForceFieldGnn::new((@spec.Tensor) -&gt; @spec.Tensor raise @spec.Refused) -&gt; Self</pre>
+  </article>
   <article class="api-item" id="nn-gatconv" data-name="gatconv">
     <span class="api-kind">struct</span>
     <pre class="api-sig">pub struct GatConv {
   lin : @moonbitstack/moondl/nn.Linear
 }</pre>
-    <p class="api-doc">Graph Attention Network layer (<code>GatConv</code>) and Relational GCN (<code>RgcnConv</code>).</p>
+    <p class="api-doc">Graph Attention Network layer (<code>GatConv</code>).</p>
   </article>
   <article class="api-item" id="nn-gatconv-new" data-name="gatconv::new">
     <span class="api-kind">fn</span>
@@ -1005,13 +1384,15 @@
   lin_src : @moonbitstack/moondl/nn.Linear
   lin_dst : @moonbitstack/moondl/nn.Linear
   attn : @spec.Tensor
+  heads : Int32
+  out_ch : Int32
   negative_slope : Double
 }</pre>
-    <p class="api-doc">GATv2 dynamic graph attention layer using differentiable <code>@mp.scatter_softmax</code>.</p>
+    <p class="api-doc">Multi-head GATv2 dynamic graph attention layer with optional edge feature injection.</p>
   </article>
   <article class="api-item" id="nn-gatv2conv-new" data-name="gatv2conv::new">
     <span class="api-kind">fn</span>
-    <pre class="api-sig">pub fn GatV2Conv::new(Int32, Int32, negative_slope? : Double, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
+    <pre class="api-sig">pub fn GatV2Conv::new(Int32, Int32, heads? : Int32, negative_slope? : Double, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
   </article>
   <article class="api-item" id="nn-gcn2conv" data-name="gcn2conv">
     <span class="api-kind">struct</span>
@@ -1100,20 +1481,32 @@
   v_lin : @moonbitstack/moondl/nn.Linear
   dim : Int32
 }</pre>
-    <p class="api-doc">Graph GPS (<code>GraphTransformer</code>) layer combining local <code>GcnConv</code> + global self-attention.</p>
+    <p class="api-doc">Modular Graph GPS (<code>GraphTransformer</code>) layer combining local <code>GcnConv</code> message passing with global scaled dot-product self-attention and optional <code>Graphormer</code>-style shortest-path spatial bias.</p>
+  </article>
+  <article class="api-item" id="nn-gpslayer-forward-with-bias" data-name="gpslayer::forward_with_bias">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn GpsLayer::forward_with_bias(Self, @data.GraphData, @spec.Tensor, attn_bias? : @spec.Tensor) -&gt; @spec.Tensor raise @spec.Refused</pre>
+    <p class="api-doc">Forward pass supporting optional additive spatial attention bias (<code>[N, N]</code>).</p>
   </article>
   <article class="api-item" id="nn-gpslayer-new" data-name="gpslayer::new">
     <span class="api-kind">fn</span>
     <pre class="api-sig">pub fn GpsLayer::new(Int32, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
   </article>
-  <article class="api-item" id="nn-graphlayer" data-name="graphlayer">
+  <article class="api-item" id="nn-hanconv" data-name="hanconv">
     <span class="api-kind">struct</span>
-    <pre class="api-sig">pub struct GraphLayer[L] {
-  layer : L
-  graph : @data.GraphData
-  name : String
+    <pre class="api-sig">pub struct HanConv {
+  node_lin : @moonbitstack/moondl/nn.Linear
+  sem_lin : @moonbitstack/moondl/nn.Linear
 }</pre>
-    <p class="api-doc">Adapter exposing any <code>@mp.MessagePassing</code> layer bound to a <code>GraphData</code> as a <code>@moondl/module.Module</code> so it plugs directly into <code>Sequential</code> / <code>MoeContainer</code>.</p>
+    <p class="api-doc">Hierarchical Attention Network (<code>HAN</code>) combining node-level and semantic-level attention across meta-path / edge-type subgraphs.</p>
+  </article>
+  <article class="api-item" id="nn-hanconv-forward" data-name="hanconv::forward">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn HanConv::forward(Self, Array[@data.GraphData]) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-hanconv-new" data-name="hanconv::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn HanConv::new(Int32, Int32, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
   </article>
   <article class="api-item" id="nn-hgtconv" data-name="hgtconv">
     <span class="api-kind">struct</span>
@@ -1122,6 +1515,7 @@
   k_lin : @moonbitstack/moondl/nn.Linear
   v_lin : @moonbitstack/moondl/nn.Linear
   out_dim : Int32
+  heads : Int32
 }</pre>
     <p class="api-doc">Heterogeneous Graph Transformer layer (<code>HGTConv</code>) operating over <code>HeteroGraphData</code>.</p>
   </article>
@@ -1131,14 +1525,30 @@
   </article>
   <article class="api-item" id="nn-hgtconv-new" data-name="hgtconv::new">
     <span class="api-kind">fn</span>
-    <pre class="api-sig">pub fn HgtConv::new(Int32, Int32, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
+    <pre class="api-sig">pub fn HgtConv::new(Int32, Int32, heads? : Int32, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-hyperattn" data-name="hyperattn">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct HyperAttn {
+  lin : @moonbitstack/moondl/nn.Linear
+  att : @moonbitstack/moondl/nn.Linear
+}</pre>
+    <p class="api-doc">Attention-weighted hypergraph convolution (<code>HypergraphAttention</code>).</p>
+  </article>
+  <article class="api-item" id="nn-hyperattn-forward" data-name="hyperattn::forward">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn HyperAttn::forward(Self, @data.HypergraphData) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-hyperattn-new" data-name="hyperattn::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn HyperAttn::new(Int32, Int32, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
   </article>
   <article class="api-item" id="nn-hypergraphconv" data-name="hypergraphconv">
     <span class="api-kind">struct</span>
     <pre class="api-sig">pub struct HypergraphConv {
   lin : @moonbitstack/moondl/nn.Linear
 }</pre>
-    <p class="api-doc">Hypergraph convolution (<code>D_v^{-1/2} H D_e^{-1} H^T D_v^{-1/2} X W</code>).</p>
+    <p class="api-doc">Hypergraph convolution (<code>D_v^{-1/2} H W D_e^{-1} H^T D_v^{-1/2} X W_l</code>).</p>
   </article>
   <article class="api-item" id="nn-hypergraphconv-forward" data-name="hypergraphconv::forward">
     <span class="api-kind">fn</span>
@@ -1171,6 +1581,52 @@
     <span class="api-kind">fn</span>
     <pre class="api-sig">pub fn JumpingKnowledge::new(mode? : JkMode) -&gt; Self</pre>
   </article>
+  <article class="api-item" id="nn-kgekind" data-name="kgekind">
+    <span class="api-kind">enum</span>
+    <pre class="api-sig">pub(all) enum KgeKind {
+  TransE
+  DistMult
+  ComplEx
+  RotatE
+}</pre>
+  </article>
+  <article class="api-item" id="nn-kgemodel" data-name="kgemodel">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct KgeModel {
+  kind : KgeKind
+  num_entities : Int32
+  num_relations : Int32
+  dim : Int32
+  entities : Array[Double]
+  relations : Array[Double]
+}</pre>
+    <p class="api-doc">Trainable knowledge-graph embedding model holding entity &amp; relation tables.</p>
+  </article>
+  <article class="api-item" id="nn-kgemodel-evaluate-ranks" data-name="kgemodel::evaluate_ranks">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn KgeModel::evaluate_ranks(Self, ArrayView[(Int32, Int32, Int32)]) -&gt; Array[Int32]</pre>
+    <p class="api-doc">Compute 1-based tail ranks across all candidate entities for given <code>(h, r, t)</code> triples.</p>
+  </article>
+  <article class="api-item" id="nn-kgemodel-new" data-name="kgemodel::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn KgeModel::new(KgeKind, Int32, Int32, Int32, seed? : UInt64) -&gt; Self</pre>
+  </article>
+  <article class="api-item" id="nn-kgemodel-score" data-name="kgemodel::score">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn KgeModel::score(Self, Int32, Int32, Int32) -&gt; Double</pre>
+  </article>
+  <article class="api-item" id="nn-mixhopconv" data-name="mixhopconv">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct MixHopConv {
+  powers : Array[Int32]
+  lins : Array[@moonbitstack/moondl/nn.Linear]
+}</pre>
+    <p class="api-doc">MixHop higher-order graph convolution concatenating <code>P^0 X W_0, P^1 X W_1, ..., P^{K-1} X W_{K-1}</code>.</p>
+  </article>
+  <article class="api-item" id="nn-mixhopconv-new" data-name="mixhopconv::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn MixHopConv::new(Int32, Int32, powers? : Array[Int32], seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
+  </article>
   <article class="api-item" id="nn-painnlayer" data-name="painnlayer">
     <span class="api-kind">struct</span>
     <pre class="api-sig">pub struct PaiNnLayer {
@@ -1185,6 +1641,22 @@
   <article class="api-item" id="nn-painnlayer-new" data-name="painnlayer::new">
     <span class="api-kind">fn</span>
     <pre class="api-sig">pub fn PaiNnLayer::new(scale? : Double) -&gt; Self</pre>
+  </article>
+  <article class="api-item" id="nn-pgexplainer" data-name="pgexplainer">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct PgExplainer {
+  scorer : @moonbitstack/moondl/nn.Linear
+  temperature : Double
+}</pre>
+    <p class="api-doc">Inductive parameterized graph explainer (<code>PGExplainer</code>) scoring any unseen graph&#x27;s edges in <code>O(E)</code> via a shared linear head over concatenated endpoint embeddings <code>[h_u || h_v]</code>.</p>
+  </article>
+  <article class="api-item" id="nn-pgexplainer-explain" data-name="pgexplainer::explain">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn PgExplainer::explain(Self, @data.GraphData, @spec.Tensor) -&gt; Array[Double] raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-pgexplainer-new" data-name="pgexplainer::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn PgExplainer::new(Int32, temperature? : Double, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
   </article>
   <article class="api-item" id="nn-pnaconv" data-name="pnaconv">
     <span class="api-kind">struct</span>
@@ -1212,8 +1684,11 @@
     <pre class="api-sig">pub struct RgcnConv {
   self_lin : @moonbitstack/moondl/nn.Linear
   rel_lins : Array[@moonbitstack/moondl/nn.Linear]
+  num_relations : Int32
+  num_bases : Int32
+  basis_coeffs : Array[Array[Double]]
 }</pre>
-    <p class="api-doc">Relational GCN (<code>RGCNConv</code>) aggregating per-relation typed message transformations.</p>
+    <p class="api-doc">Relational GCN (<code>RGCNConv</code>) with optional basis decomposition <code>num_bases</code> to prevent parameter explosion on multi-relational graphs.</p>
   </article>
   <article class="api-item" id="nn-rgcnconv-forward" data-name="rgcnconv::forward">
     <span class="api-kind">fn</span>
@@ -1221,7 +1696,7 @@
   </article>
   <article class="api-item" id="nn-rgcnconv-new" data-name="rgcnconv::new">
     <span class="api-kind">fn</span>
-    <pre class="api-sig">pub fn RgcnConv::new(Int32, Int32, Int32, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
+    <pre class="api-sig">pub fn RgcnConv::new(Int32, Int32, Int32, num_bases? : Int32, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
   </article>
   <article class="api-item" id="nn-sagpool" data-name="sagpool">
     <span class="api-kind">struct</span>
@@ -1239,17 +1714,60 @@
     <span class="api-kind">fn</span>
     <pre class="api-sig">pub fn SagPool::new(Int32, ratio? : Double, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
   </article>
+  <article class="api-item" id="nn-sageaggr" data-name="sageaggr">
+    <span class="api-kind">enum</span>
+    <pre class="api-sig">pub(all) enum SageAggr {
+  Mean
+  Max
+}</pre>
+  </article>
   <article class="api-item" id="nn-sageconv" data-name="sageconv">
     <span class="api-kind">struct</span>
     <pre class="api-sig">pub struct SageConv {
   lin_self : @moonbitstack/moondl/nn.Linear
   lin_nbr : @moonbitstack/moondl/nn.Linear
+  aggr : SageAggr
 }</pre>
-    <p class="api-doc">GraphSAGE layer (<code>X W_self + mean(X_nbr) W_nbr</code>).</p>
+    <p class="api-doc">GraphSAGE layer (<code>X W_self + aggr(X_nbr) W_nbr</code>).</p>
   </article>
   <article class="api-item" id="nn-sageconv-from-weights" data-name="sageconv::from_weights">
     <span class="api-kind">fn</span>
-    <pre class="api-sig">pub fn SageConv::from_weights(@spec.Tensor, @spec.Tensor) -&gt; Self</pre>
+    <pre class="api-sig">pub fn SageConv::from_weights(@spec.Tensor, @spec.Tensor, aggr? : SageAggr) -&gt; Self</pre>
+  </article>
+  <article class="api-item" id="nn-schnet" data-name="schnet">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct SchNet {
+  centers : Array[Double]
+  gamma : Double
+  filter_lin : @moonbitstack/moondl/nn.Linear
+  energy_lin : @moonbitstack/moondl/nn.Linear
+}</pre>
+    <p class="api-doc">Continuous-filter radial basis molecular energy network (<code>SchNet</code>).</p>
+  </article>
+  <article class="api-item" id="nn-schnet-forward-energy" data-name="schnet::forward_energy">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn SchNet::forward_energy(Self, @data.GeomGraph) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-schnet-new" data-name="schnet::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn SchNet::new(Int32, n_rbf? : Int32, cutoff? : Double, gamma? : Double, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-seallink" data-name="seallink">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct SealLink {
+  conv : GcnConv
+  head : @moonbitstack/moondl/nn.Linear
+  max_label : Int32
+}</pre>
+    <p class="api-doc">Enclosing-subgraph <code>SEAL</code> link predictor injecting <code>DRNL</code> structural labels into a <code>GcnConv</code> encoder and pooling to a calibrated link probability.</p>
+  </article>
+  <article class="api-item" id="nn-seallink-new" data-name="seallink::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn SealLink::new(hidden? : Int32, max_label? : Int32, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-seallink-predict-prob" data-name="seallink::predict_prob">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn SealLink::predict_prob(Self, @data.GraphData, Int32, Int32) -&gt; Double raise @spec.Refused</pre>
   </article>
   <article class="api-item" id="nn-sgcconv" data-name="sgcconv">
     <span class="api-kind">struct</span>
@@ -1263,16 +1781,36 @@
     <span class="api-kind">fn</span>
     <pre class="api-sig">pub fn SgcConv::new(Int32, Int32, k? : Int32, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
   </article>
+  <article class="api-item" id="nn-tgatconv" data-name="tgatconv">
+    <span class="api-kind">struct</span>
+    <pre class="api-sig">pub struct TgatConv {
+  time_enc : BochnerTimeEnc
+  q_lin : @moonbitstack/moondl/nn.Linear
+  k_lin : @moonbitstack/moondl/nn.Linear
+  v_lin : @moonbitstack/moondl/nn.Linear
+  out_dim : Int32
+}</pre>
+    <p class="api-doc">Continuous-time Temporal Graph Attention (<code>TGAT</code>) combining Bochner time encoding with scaled dot-product attention over historical event edges.</p>
+  </article>
+  <article class="api-item" id="nn-tgatconv-forward" data-name="tgatconv::forward">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn TgatConv::forward(Self, @data.TemporalGraph, Int64) -&gt; @spec.Tensor raise @spec.Refused</pre>
+  </article>
+  <article class="api-item" id="nn-tgatconv-new" data-name="tgatconv::new">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn TgatConv::new(Int32, Int32, time_dim? : Int32, seed? : UInt64) -&gt; Self raise @spec.Refused</pre>
+  </article>
   <article class="api-item" id="nn-tgnmemory" data-name="tgnmemory">
     <span class="api-kind">struct</span>
     <pre class="api-sig">pub struct TgnMemory {
   decay : Double
+  last_ts : Array[Int64]
 }</pre>
     <p class="api-doc">Temporal Graph Network memory bank (<code>TGNMemory</code>) updated across event streams.</p>
   </article>
   <article class="api-item" id="nn-tgnmemory-new" data-name="tgnmemory::new">
     <span class="api-kind">fn</span>
-    <pre class="api-sig">pub fn TgnMemory::new(decay? : Double) -&gt; Self</pre>
+    <pre class="api-sig">pub fn TgnMemory::new(decay? : Double, num_nodes? : Int32) -&gt; Self</pre>
   </article>
   <article class="api-item" id="nn-tgnmemory-rollout" data-name="tgnmemory::rollout">
     <span class="api-kind">fn</span>
@@ -1299,7 +1837,7 @@
   <div class="api-pkg-head">
     <h2>moonbitstack/moongl/auto</h2>
     <p class="role">AutoGL helpers: feature selection, GIN epsilon PSO, TPE-ASHA tuning, ensemble and few-shot meta-learning.</p>
-    <span class="count">13 entries</span>
+    <span class="count">14 entries</span>
   </div>
   <article class="api-item" id="auto-maml-gnn-adapt" data-name="maml_gnn_adapt">
     <span class="api-kind">fn</span>
@@ -1311,10 +1849,15 @@
     <pre class="api-sig">pub fn proto_gnn_logits(@spec.Tensor, @spec.Tensor) -&gt; @spec.Tensor raise @spec.Refused</pre>
     <p class="api-doc">Prototypical few-shot graph classification logits delegating to <code>@moondl/auto.proto_logits</code>.</p>
   </article>
+  <article class="api-item" id="auto-reptile-gnn-update" data-name="reptile_gnn_update">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn reptile_gnn_update(@spec.Tensor, @spec.Tensor, meta_lr? : Double) -&gt; @spec.Tensor</pre>
+    <p class="api-doc">Reptile outer-loop parameter update delegating directly to <code>@moondl/auto.reptile_update</code>.</p>
+  </article>
   <article class="api-item" id="auto-tune-gin-eps-pso" data-name="tune_gin_eps_pso">
     <span class="api-kind">fn</span>
     <pre class="api-sig">pub fn tune_gin_eps_pso(@data.GraphData, @spec.Tensor, @spec.Tensor, eps_min? : Double, eps_max? : Double, n_particles? : Int32, max_iter? : Int32, seed? : UInt64) -&gt; AutoGlResult raise @spec.Refused</pre>
-    <p class="api-doc">Tunes <code>GinConv</code> <code>eps</code> in <code>[eps_min, eps_max]</code> minimizing MSE against <code>target</code> using <code>moonopt/bo::solve_pso</code>.</p>
+    <p class="api-doc">Tunes <code>GinConv</code> <code>eps</code> in <code>[eps_min, eps_max]</code> minimizing MSE against <code>target</code> using <code>@swarm.solve_pso</code>.</p>
   </article>
   <article class="api-item" id="auto-tune-gnn-tpe-asha" data-name="tune_gnn_tpe_asha">
     <span class="api-kind">fn</span>
@@ -1327,14 +1870,14 @@
   best_eps : Double
   best_loss : Double
 }</pre>
-    <p class="api-doc">Result of AutoGL <code>GinConv</code> epsilon hyperparameter tuning via <code>moonopt/bo::solve_pso</code>.</p>
+    <p class="api-doc">Result of AutoGL <code>GinConv</code> epsilon hyperparameter tuning via <code>@swarm.solve_pso</code>.</p>
   </article>
   <article class="api-item" id="auto-autographfeat" data-name="autographfeat">
     <span class="api-kind">struct</span>
     <pre class="api-sig">pub struct AutoGraphFeat {
   rw_steps : Int32
 }</pre>
-    <p class="api-doc">Automatic graph feature enricher appending normalized degree + <code>random_walk_se</code>.</p>
+    <p class="api-doc">Automatic graph feature enricher appending degree + <code>random_walk_se</code>.</p>
   </article>
   <article class="api-item" id="auto-autographfeat-new" data-name="autographfeat::new">
     <span class="api-kind">fn</span>
@@ -1378,7 +1921,7 @@
   <div class="api-pkg-head">
     <h2>moonbitstack/moongl/laws</h2>
     <p class="role">CSR, self-loop, fan-out, cluster, batch, hyperedge and EGNN dimension invariants proved with `moon prove`.</p>
-    <span class="count">11 entries</span>
+    <span class="count">17 entries</span>
   </div>
   <article class="api-item" id="laws-batch-graph-edge-conservation" data-name="batch_graph_edge_conservation">
     <span class="api-kind">fn</span>
@@ -1417,10 +1960,40 @@
     <pre class="api-sig">pub fn hyperedge_index_valid(Int32, Int32) -&gt; Int32</pre>
     <p class="api-doc">Clamped hyperedge index always stays strictly inside <code>[0, num_hyperedges)</code>.</p>
   </article>
+  <article class="api-item" id="laws-law-bucket-index-bounded" data-name="law_bucket_index_bounded">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn law_bucket_index_bounded(Int32, Int32) -&gt; Int32</pre>
+    <p class="api-doc">Bucket index clamped to <code>[0, num_buckets)</code> never overflows the JIT specialization cache.</p>
+  </article>
+  <article class="api-item" id="laws-law-bucket-quota-covers-real" data-name="law_bucket_quota_covers_real">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn law_bucket_quota_covers_real(Int32, Int32) -&gt; Int32</pre>
+    <p class="api-doc">Power-of-two ladder bucket quota always covers <code>real_count</code> and stays positive.</p>
+  </article>
+  <article class="api-item" id="laws-law-fagcn-weight-unit-bound" data-name="law_fagcn_weight_unit_bound">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn law_fagcn_weight_unit_bound(Int32) -&gt; Int32</pre>
+    <p class="api-doc"><code>FagcnConv</code> signed attention weight remains bounded within <code>[-1, 1]</code>.</p>
+  </article>
+  <article class="api-item" id="laws-law-gl-config-max-nodes-positive" data-name="law_gl_config_max_nodes_positive">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn law_gl_config_max_nodes_positive(Int32) -&gt; Bool</pre>
+    <p class="api-doc"><code>GlConfig</code> static padded node quota is strictly positive when accepted.</p>
+  </article>
+  <article class="api-item" id="laws-law-link-sampler-edge-upper-bound" data-name="law_link_sampler_edge_upper_bound">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn law_link_sampler_edge_upper_bound(Int32, Int32) -&gt; Int32</pre>
+    <p class="api-doc">Stripping target supervision edges in <code>LinkSampler</code> never increases total edge count.</p>
+  </article>
   <article class="api-item" id="laws-law-padded-graph-quota-exact" data-name="law_padded_graph_quota_exact">
     <span class="api-kind">fn</span>
     <pre class="api-sig">pub fn law_padded_graph_quota_exact(Int32, Int32) -&gt; Int32</pre>
     <p class="api-doc">Jraph static padded batch dummy quota is always non-negative and sums exactly to <code>n_quota</code>.</p>
+  </article>
+  <article class="api-item" id="laws-law-rgcn-basis-bounded" data-name="law_rgcn_basis_bounded">
+    <span class="api-kind">fn</span>
+    <pre class="api-sig">pub fn law_rgcn_basis_bounded(Int32, Int32) -&gt; Int32</pre>
+    <p class="api-doc"><code>RgcnConv</code> basis decomposition keeps active basis count positive and bounded.</p>
   </article>
   <article class="api-item" id="laws-law-temp-sampler-no-future" data-name="law_temp_sampler_no_future">
     <span class="api-kind">fn</span>

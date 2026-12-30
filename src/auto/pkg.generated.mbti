@@ -11,6 +11,8 @@ pub fn maml_gnn_adapt((@spec.Tensor) -> @spec.Tensor raise @spec.Refused, @spec.
 
 pub fn proto_gnn_logits(@spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
+pub fn reptile_gnn_update(@spec.Tensor, @spec.Tensor, meta_lr? : Double) -> @spec.Tensor
+
 pub fn tune_gin_eps_pso(@data.GraphData, @spec.Tensor, @spec.Tensor, eps_min? : Double, eps_max? : Double, n_particles? : Int32, max_iter? : Int32, seed? : UInt64) -> AutoGlResult raise @spec.Refused
 
 pub fn tune_gnn_tpe_asha((Double, Double) -> Double, space? : GnnSpace, n_trials? : Int32, seed? : UInt64) -> (Double, Double, Double) raise @spec.Refused

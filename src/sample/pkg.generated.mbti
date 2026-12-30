@@ -7,6 +7,10 @@ import {
 }
 
 // Values
+pub fn bucket_quota(Int32, min_quota? : Int32) -> Int32
+
+pub fn bucketed_pad_collate(ArrayView[@data.GraphData], min_node_quota? : Int32, min_edge_quota? : Int32) -> @data.PaddedBatch raise @spec.Refused
+
 pub fn cluster_gcn_partition(@data.GraphData, Int32) -> Array[Array[Int32]]
 
 // Errors
@@ -42,11 +46,31 @@ pub struct GraphSaintSampler {
 pub fn GraphSaintSampler::new(node_budget? : Int32, walk_length? : Int32, seed? : UInt64) -> Self
 pub fn GraphSaintSampler::sample(Self, @data.GraphData) -> SaintSubgraph raise @spec.Refused
 
+pub struct LinkSampler {
+  undirected : Bool
+}
+pub fn LinkSampler::new(undirected? : Bool) -> Self
+pub fn LinkSampler::strip_targets(Self, @data.GraphData, ArrayView[Int32], ArrayView[Int32]) -> @data.GraphData raise @spec.Refused
+
 pub struct NegativeEdgeSampler {
   seed : UInt64
+  filter_existing : Bool
 }
-pub fn NegativeEdgeSampler::new(seed? : UInt64) -> Self
+pub fn NegativeEdgeSampler::new(seed? : UInt64, filter_existing? : Bool) -> Self
 pub fn NegativeEdgeSampler::sample(Self, @data.GraphData, Int32) -> (Array[Int32], Array[Int32])
+
+pub struct NeighborLoader {
+  graph : @data.GraphData
+  seeds : Array[Int32]
+  fanouts : Array[Int32]
+  batch_size : Int32
+  mut cursor : Int32
+  seed : UInt64
+}
+pub fn NeighborLoader::cursor(Self) -> Int32
+pub fn NeighborLoader::new(@data.GraphData, Array[Int32], fanouts? : Array[Int32], batch_size? : Int32, seed? : UInt64) -> Self
+pub fn NeighborLoader::next_batch(Self) -> (Array[Int32], @data.GraphData)? raise @spec.Refused
+pub fn NeighborLoader::reset(Self, cursor? : Int32) -> Unit
 
 pub struct NeighborSampler {
   fanout : Int32
@@ -54,6 +78,7 @@ pub struct NeighborSampler {
 }
 pub fn NeighborSampler::new(fanout? : Int32, seed? : UInt64) -> Self
 pub fn NeighborSampler::sample(Self, @data.GraphData, Array[Int32]) -> (Array[Int32], Array[Int32])
+pub fn NeighborSampler::sample_multihop(Self, @data.GraphData, Array[Int32], Array[Int32]) -> Array[(Array[Int32], Array[Int32])]
 
 pub struct SaintSubgraph {
   graph : @data.GraphData
@@ -61,6 +86,13 @@ pub struct SaintSubgraph {
   node_norm : Array[Double]
   edge_norm : Array[Double]
 }
+
+pub struct TempSampler {
+  fanout : Int32
+  seed : UInt64
+}
+pub fn TempSampler::new(fanout? : Int32, seed? : UInt64) -> Self
+pub fn TempSampler::sample(Self, @data.TemporalGraph, Array[Int32], Int64) -> (Array[Int32], Array[Int32], Array[Int64])
 
 // Type aliases
 
