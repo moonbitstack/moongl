@@ -1,6 +1,6 @@
 name = "moonbitstack/moongl"
 
-version = "0.6.0"
+version = "0.6.1"
 
 readme = "README.md"
 
@@ -34,7 +34,7 @@ description = "Graph neural networks over moondl and moonjax: Jraph static padde
 import {
   "moonbitstack/moondask@0.4.0",
   "moonbitstack/moondata@0.5.0",
-  "moonbitstack/moondl@0.5.0",
+  "moonbitstack/moondl@0.5.1",
   "moonbitstack/moongraph@0.5.1",
   "moonbitstack/moonjax@0.5.0",
   "moonbitstack/moonknob@0.5.1",
